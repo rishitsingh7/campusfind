@@ -1,0 +1,3095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusFind — Campus Lost &amp; Found ft. Mr. Cheetos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;900&family=VT323&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================
+       BASE & THEME TOKENS (NOW ERA)
+    ========================================================= */
+    :root {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --accent: #f97316;
+      --accent-dark: #ea580c;
+      --border-color: #e2e8f0;
+      --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: var(--font-main);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      transition: background-color 0.35s ease, color 0.35s ease;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* =========================================================
+       3D MASCOT STAGE & ANIMATIONS (DROP 2)
+    ========================================================= */
+    .mascot-3d-stage {
+      perspective: 700px;
+      transform-style: preserve-3d;
+    }
+
+    .mascot-3d-card {
+      transform-style: preserve-3d;
+      transition: transform 0.25s ease-out, filter 0.3s ease;
+      will-change: transform;
+      position: relative;
+    }
+
+    .mascot-layer-front {
+      transform: translateZ(18px);
+    }
+
+    .mascot-layer-mid {
+      transform: translateZ(8px);
+    }
+
+    /* Mood transition animations */
+    @keyframes moodBounce {
+      0%, 100% { transform: translateY(0) rotateY(0deg) scale(1); }
+      30% { transform: translateY(-14px) rotateY(14deg) scale(1.06); }
+      60% { transform: translateY(-4px) rotateY(-10deg) scale(0.98); }
+    }
+
+    @keyframes moodSpin {
+      0% { transform: rotateY(0deg) scale(0.85); }
+      50% { transform: rotateY(180deg) scale(1.12); }
+      100% { transform: rotateY(360deg) scale(1); }
+    }
+
+    @keyframes moodSlump {
+      0% { transform: rotateX(0deg) translateY(0); }
+      50% { transform: rotateX(18deg) rotateZ(-6deg) translateY(6px); }
+      100% { transform: rotateX(10deg) rotateZ(-4deg) translateY(4px); }
+    }
+
+    @keyframes moodShake {
+      0%, 100% { transform: translateX(0) rotateZ(0deg); }
+      15% { transform: translateX(-8px) rotateZ(-6deg); }
+      30% { transform: translateX(8px) rotateZ(6deg); }
+      45% { transform: translateX(-6px) rotateZ(-4deg); }
+      60% { transform: translateX(6px) rotateZ(4deg); }
+      75% { transform: translateX(-3px) rotateZ(-2deg); }
+    }
+
+    @keyframes moodDroop {
+      0% { transform: translateY(0) rotateX(0deg); }
+      50% { transform: translateY(7px) rotateX(22deg) scale(0.95); }
+      100% { transform: translateY(5px) rotateX(14deg) scale(0.97); }
+    }
+
+    @keyframes moodNeutralTilt {
+      0%, 100% { transform: rotateY(0deg); }
+      50% { transform: rotateY(-12deg) rotateZ(2deg); }
+    }
+
+    @keyframes panicTremble {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-2px, 1px) rotate(-1.5deg); }
+      50% { transform: translate(2px, -1px) rotate(1.5deg); }
+      75% { transform: translate(-2px, -1px) rotate(-1deg); }
+    }
+
+    .anim-mood-happy { animation: moodBounce 0.7s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-mood-missed { animation: moodSpin 0.85s cubic-bezier(0.22, 1, 0.36, 1); }
+    .anim-mood-bored { animation: moodSlump 0.7s ease forwards; }
+    .anim-mood-annoyed { animation: moodShake 0.55s ease; }
+    .anim-mood-sad { animation: moodDroop 0.8s ease forwards; }
+    .anim-mood-neutral { animation: moodNeutralTilt 0.65s ease; }
+    .anim-panic-loop { animation: panicTremble 0.22s infinite; }
+
+    /* Speech bubble fade */
+    .speech-bubble {
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: bottom right;
+    }
+    .speech-bubble.hidden-bubble {
+      opacity: 0;
+      transform: translateY(8px) scale(0.92);
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       BATTLE SHAKE & DAMAGE POPUPS (DROP 3)
+    ========================================================= */
+    @keyframes meterHitShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-9px); }
+      40% { transform: translateX(9px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .meter-hit {
+      animation: meterHitShake 0.4s ease;
+      filter: brightness(1.35);
+    }
+
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(0.9); }
+      30% { opacity: 1; transform: translateY(-18px) scale(1.15); }
+      100% { opacity: 0; transform: translateY(-48px) scale(0.95); }
+    }
+    .damage-popup {
+      animation: floatUpFade 1.15s ease-out forwards;
+      pointer-events: none;
+    }
+
+    /* =========================================================
+       TIME MACHINE ERAS (DROP 4)
+    ========================================================= */
+    .retro-only, .web20-only, .cyber-only { display: none; }
+
+    /* --- ERA 1999 --- */
+    body.era-1999 {
+      font-family: "Comic Sans MS", "Times New Roman", serif !important;
+      background-color: #000080 !important;
+      background-image:
+        radial-gradient(#ffffff 1px, transparent 1px),
+        radial-gradient(#ffff00 1px, transparent 1px) !important;
+      background-size: 36px 36px !important;
+      background-position: 0 0, 18px 18px !important;
+      color: #000000 !important;
+    }
+    body.era-1999 .retro-only { display: block; }
+    body.era-1999 header,
+    body.era-1999 .surface-card,
+    body.era-1999 .modal-panel,
+    body.era-1999 .mascot-shell {
+      background: #c0c0c0 !important;
+      color: #000000 !important;
+      border: 4px ridge #ffffff !important;
+      border-radius: 0 !important;
+      box-shadow: 4px 4px 0 #000000 !important;
+    }
+    body.era-1999 button,
+    body.era-1999 .era-btn {
+      border-radius: 0 !important;
+      border: 3px outset #ffffff !important;
+      background: #d4d0c8 !important;
+      color: #000000 !important;
+      font-weight: 700 !important;
+      box-shadow: none !important;
+    }
+    body.era-1999 button:active {
+      border-style: inset !important;
+    }
+    body.era-1999 .primary-cta {
+      background: #ffff00 !important;
+      color: #0000ff !important;
+      text-decoration: underline !important;
+    }
+    body.era-1999 input, body.era-1999 select, body.era-1999 textarea {
+      border-radius: 0 !important;
+      border: 2px inset #808080 !important;
+      background: #ffffff !important;
+      color: #000000 !important;
+    }
+    body.era-1999 .mascot-svg-wrap {
+      image-rendering: pixelated;
+      filter: contrast(1.25) saturate(1.3);
+      background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.12) 0 2px, transparent 2px 4px),
+                        repeating-linear-gradient(90deg, rgba(0,0,0,0.12) 0 2px, transparent 2px 4px);
+    }
+    body.era-1999 .arena-office {
+      background: #d4c9a8 !important;
+      border: 5px ridge #808080 !important;
+      border-radius: 0 !important;
+      background-image: repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 2px, transparent 2px 5px) !important;
+    }
+    @keyframes blink1999 {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.25; }
+    }
+    .blink-1999 { animation: blink1999 0.9s infinite; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeScroll 14s linear infinite;
+    }
+
+    /* --- ERA 2010 (Web 2.0 / Frutiger Aero) --- */
+    body.era-2010 {
+      font-family: "Trebuchet MS", "Helvetica Neue", Arial, sans-serif !important;
+      background: linear-gradient(180deg, #b8e4ff 0%, #e6f5ff 45%, #d6e9f8 100%) !important;
+      color: #1e293b !important;
+    }
+    body.era-2010 .web20-only { display: inline-flex; }
+    body.era-2010 header,
+    body.era-2010 .surface-card,
+    body.era-2010 .modal-panel,
+    body.era-2010 .mascot-shell {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f7fc 55%, #e3eff9 100%) !important;
+      border: 1px solid #93c5fd !important;
+      border-radius: 18px !important;
+      box-shadow: 0 10px 25px rgba(14, 116, 144, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.95) !important;
+    }
+    body.era-2010 .primary-cta,
+    body.era-2010 button.glossy-btn {
+      background: linear-gradient(180deg, #ffba52 0%, #f97316 50%, #ea580c 51%, #fb923c 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid #c2410c !important;
+      text-shadow: 0 -1px 1px rgba(0,0,0,0.35) !important;
+      box-shadow: 0 5px 12px rgba(234, 88, 12, 0.4), inset 0 1px 1px rgba(255,255,255,0.75) !important;
+    }
+    body.era-2010 .mascot-svg-wrap {
+      filter: drop-shadow(0 8px 14px rgba(14, 165, 233, 0.45)) saturate(1.2) brightness(1.06);
+      position: relative;
+    }
+    body.era-2010 .mascot-svg-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.12) 45%, transparent 50%);
+      pointer-events: none;
+    }
+    body.era-2010 .arena-office {
+      background: linear-gradient(180deg, #e0f2fe 0%, #bae6fd 50%, #ffffff 100%) !important;
+      border: 2px solid #38bdf8 !important;
+      box-shadow: 0 14px 32px rgba(2, 132, 199, 0.28), inset 0 2px 0 #ffffff !important;
+    }
+
+    /* --- ERA 2077 (Cyberpunk Neon) --- */
+    body.era-2077 {
+      font-family: 'Orbitron', monospace !important;
+      background-color: #050510 !important;
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 234, 0.06) 1px, transparent 1px) !important;
+      background-size: 32px 32px !important;
+      color: #e2e8f0 !important;
+    }
+    body.era-2077 .cyber-only { display: inline-flex; }
+    body.era-2077 header,
+    body.era-2077 .surface-card,
+    body.era-2077 .modal-panel,
+    body.era-2077 .mascot-shell {
+      background: rgba(10, 12, 28, 0.92) !important;
+      color: #e2e8f0 !important;
+      border: 1px solid #00f5ff !important;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.22), inset 0 0 12px rgba(255, 0, 234, 0.1) !important;
+    }
+    body.era-2077 .text-slate-600,
+    body.era-2077 .text-slate-500,
+    body.era-2077 .text-slate-700,
+    body.era-2077 .text-slate-800,
+    body.era-2077 .text-slate-900 {
+      color: #cbd5e1 !important;
+    }
+    body.era-2077 input, body.era-2077 select, body.era-2077 textarea {
+      background: #0b1024 !important;
+      color: #00f5ff !important;
+      border: 1px solid #ff00ea !important;
+    }
+    body.era-2077 .primary-cta {
+      background: linear-gradient(90deg, #ff00ea, #00f5ff) !important;
+      color: #050510 !important;
+      font-weight: 900 !important;
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.55) !important;
+    }
+    @keyframes holoFlicker {
+      0%, 100% { opacity: 0.96; filter: drop-shadow(0 0 10px #00f5ff) hue-rotate(155deg) saturate(1.4); }
+      50% { opacity: 0.82; filter: drop-shadow(0 0 16px #ff00ea) hue-rotate(175deg) saturate(1.8); }
+    }
+    body.era-2077 .mascot-svg-wrap {
+      animation: holoFlicker 2.2s infinite;
+      position: relative;
+    }
+    body.era-2077 .mascot-svg-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(0deg, rgba(0,245,255,0.22) 0 2px, transparent 2px 5px);
+      pointer-events: none;
+      border-radius: 50%;
+    }
+    body.era-2077 .arena-office {
+      background: radial-gradient(circle at top, #18092e 0%, #050510 75%) !important;
+      border: 2px solid #ff00ea !important;
+      box-shadow: 0 0 28px rgba(255, 0, 234, 0.35), inset 0 0 24px rgba(0, 245, 255, 0.18) !important;
+    }
+
+    /* Runaway button smooth jump */
+    #runawaySubmitBtn {
+      transition: left 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+
+    /* =========================================================
+       DROP 6: HOSTILE TAKEOVER — BREAKING & REVERSE RESCUE
+    ========================================================= */
+    @keyframes breakHeader {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-8px, 3px) rotate(-1.5deg); }
+      45% { transform: translate(10px, -2px) rotate(2deg); }
+      75% { transform: translate(-6px, 14px) rotate(-4deg); }
+      100% { transform: translate(-10px, 20px) rotate(-5deg); filter: saturate(0.6) contrast(1.15); }
+    }
+    @keyframes breakHero {
+      0% { transform: translate(0, 0) rotate(0deg) skewX(0deg); }
+      25% { transform: translate(12px, -4px) rotate(1.5deg) skewX(3deg); }
+      55% { transform: translate(-10px, 12px) rotate(-2deg) skewX(-4deg); }
+      100% { transform: translate(18px, 34px) rotate(6deg) skewX(4deg); }
+    }
+    @keyframes breakSearch {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      30% { transform: translate(-14px, 6px) rotate(-3deg); }
+      65% { transform: translate(10px, 18px) rotate(-6deg); }
+      100% { transform: translate(-24px, 28px) rotate(-8deg); }
+    }
+    @keyframes breakGrid {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      30% { transform: translate(8px, 10px) rotate(2.5deg); }
+      70% { transform: translate(-12px, 35px) rotate(7deg); }
+      100% { transform: translate(16px, 68px) rotate(10deg); opacity: 0.72; }
+    }
+    @keyframes breakReport {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      40% { transform: translate(14px, 14px) rotate(5deg); }
+      100% { transform: translate(42px, 50px) rotate(12deg); }
+    }
+    @keyframes breakFeedback {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      40% { transform: translate(-16px, 16px) rotate(-4deg); }
+      100% { transform: translate(-28px, 60px) rotate(-9deg); }
+    }
+
+    body.takeover-breaking #mainHeader,
+    body.takeover-active #mainHeader {
+      animation: breakHeader 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.takeover-breaking #heroSection,
+    body.takeover-active #heroSection {
+      animation: breakHero 4.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.takeover-breaking #searchBarSection,
+    body.takeover-active #searchBarSection {
+      animation: breakSearch 4.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.takeover-breaking #listingsSection,
+    body.takeover-active #listingsSection {
+      animation: breakGrid 5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.takeover-breaking #reportSection,
+    body.takeover-active #reportSection {
+      animation: breakReport 4.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.takeover-breaking #feedbackSection,
+    body.takeover-active #feedbackSection {
+      animation: breakFeedback 4.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Reverse destruction for Heroic Rescue */
+    body.takeover-restoring #mainHeader { animation: breakHeader 3.2s cubic-bezier(0.22, 1, 0.36, 1) reverse forwards; }
+    body.takeover-restoring #heroSection { animation: breakHero 3.2s cubic-bezier(0.22, 1, 0.36, 1) reverse forwards; }
+    body.takeover-restoring #searchBarSection { animation: breakSearch 3.2s cubic-bezier(0.22, 1, 0.36, 1) reverse forwards; }
+    body.takeover-restoring #listingsSection { animation: breakGrid 3.2s cubic-bezier(0.22, 1, 0.36, 1) reverse forwards; }
+    body.takeover-restoring #reportSection { animation: breakReport 3.2s cubic-bezier(0.22, 1, 0.36, 1) reverse forwards; }
+    body.takeover-restoring #feedbackSection { animation: breakFeedback 3.2s cubic-bezier(0.22, 1, 0.36, 1) reverse forwards; }
+
+    @keyframes sirenFlash {
+      0%, 100% { box-shadow: inset 0 0 0 rgba(239, 68, 68, 0); }
+      50% { box-shadow: inset 0 0 90px rgba(239, 68, 68, 0.45); }
+    }
+    body.takeover-breaking::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 45;
+      animation: sirenFlash 0.6s infinite;
+    }
+
+    @keyframes cageDrop {
+      0% { transform: translateY(-160px) scale(1.1); opacity: 0; }
+      70% { transform: translateY(6px) scale(0.98); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes cageBurst {
+      0% { transform: translateY(0) scale(1) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(-180px) scale(1.35) rotate(22deg); opacity: 0; }
+    }
+    .cage-dropping { animation: cageDrop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .cage-bursting { animation: cageBurst 0.7s ease-in forwards; }
+
+    @keyframes tigoSlamIn {
+      0% { transform: translateY(-120%) scale(0.92); opacity: 0; }
+      75% { transform: translateY(8px) scale(1.01); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes tigoLaunchOut {
+      0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 1; }
+      100% { transform: translateY(-160%) rotate(-18deg) scale(0.6); opacity: 0; }
+    }
+    .tigo-slam-in { animation: tigoSlamIn 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .tigo-launch-out { animation: tigoLaunchOut 0.85s ease-in forwards; }
+
+    @keyframes goldShimmer {
+      0%, 100% { filter: drop-shadow(0 0 3px #facc15); }
+      50% { filter: drop-shadow(0 0 12px #fef08a) brightness(1.35); }
+    }
+    .secret-t-shimmer {
+      animation: goldShimmer 1.5s infinite;
+      cursor: pointer;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+    .confetti-piece {
+      position: fixed;
+      top: -12px;
+      z-index: 70;
+      pointer-events: none;
+      animation: confettiFall 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+    }
+
+    /* =========================================================
+       DROP 7: THE BOUNCER — VIP SECURITY GATE
+    ========================================================= */
+    @keyframes bouncerShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-12px) rotate(-1deg); }
+      30% { transform: translateX(12px) rotate(1deg); }
+      45% { transform: translateX(-9px); }
+      60% { transform: translateX(9px); }
+      75% { transform: translateX(-5px); }
+    }
+    .bouncer-shake {
+      animation: bouncerShake 0.45s ease;
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 32px rgba(239, 68, 68, 0.55) !important;
+    }
+
+    .velvet-rope-left, .velvet-rope-right {
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+    .bouncer-unlocked .velvet-rope-left {
+      transform: translateX(-110%) rotate(-14deg);
+      opacity: 0;
+    }
+    .bouncer-unlocked .velvet-rope-right {
+      transform: translateX(110%) rotate(14deg);
+      opacity: 0;
+    }
+    #bouncerMascotStage {
+      transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.65s ease;
+    }
+    .bouncer-unlocked #bouncerMascotStage {
+      transform: translateX(135px) rotateY(-25deg) scale(0.92);
+      opacity: 0.2;
+    }
+
+    /* Era adaptations for The Bouncer */
+    body.era-1999 #bouncerCard {
+      background: #c0c0c0 !important;
+      color: #000000 !important;
+      border: 5px ridge #ffffff !important;
+      border-radius: 0 !important;
+    }
+    body.era-2010 #bouncerCard {
+      background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%) !important;
+      color: #0f172a !important;
+      border: 2px solid #38bdf8 !important;
+    }
+    body.era-2077 #bouncerCard {
+      background: rgba(5, 8, 22, 0.96) !important;
+      color: #e2e8f0 !important;
+      border: 2px solid #00f5ff !important;
+      box-shadow: 0 0 40px rgba(0, 245, 255, 0.35), inset 0 0 20px rgba(255, 0, 234, 0.15) !important;
+    }
+  </style>
+</head>
+<body class="era-now selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- DROP 7: THE BOUNCER — FULL-SCREEN VIP SECURITY GATE -->
+  <div id="bouncerOverlay" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md transition-opacity duration-700 overflow-y-auto">
+    <div id="bouncerCard" class="relative w-full max-w-2xl rounded-3xl bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 text-white border-2 border-amber-400/70 shadow-2xl p-6 sm:p-8 overflow-hidden my-auto">
+      <!-- Top Security Checkpoint Sign -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/10">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider shadow">
+          <span>🛡️ CAMPUSFIND SECURITY — CHECKPOINT</span>
+        </div>
+        <!-- Strike Pips -->
+        <div class="flex items-center gap-2 text-xs font-black">
+          <span class="text-slate-400">STRIKES:</span>
+          <span id="strikePip1" class="w-3.5 h-3.5 rounded-full bg-slate-700 border border-slate-500 transition"></span>
+          <span id="strikePip2" class="w-3.5 h-3.5 rounded-full bg-slate-700 border border-slate-500 transition"></span>
+          <span id="strikePip3" class="w-3.5 h-3.5 rounded-full bg-slate-700 border border-slate-500 transition"></span>
+          <span id="strikeText" class="text-amber-300 ml-1">0 / 3</span>
+        </div>
+      </div>
+
+      <!-- Bouncer Mascot + Speech Bubble + Velvet Ropes -->
+      <div class="mt-5 flex flex-col sm:flex-row items-center gap-5">
+        <div id="bouncerMascotStage" class="mascot-3d-stage flex-shrink-0">
+          <div id="bouncerMascotWrap" class="mascot-3d-card mascot-svg-wrap w-36 h-36 sm:w-44 sm:h-44 flex items-center justify-center"></div>
+        </div>
+
+        <div class="flex-1 space-y-3 w-full">
+          <div id="bouncerSpeech" class="relative bg-white text-slate-900 rounded-2xl rounded-tl-none p-4 border-2 border-amber-400 shadow-lg text-sm font-bold leading-snug">
+            "Hold it right there! After Mr. Tigo's hostile takeover, nobody gets into CampusFind without passing MY security check!"
+          </div>
+
+          <!-- 15-Second Lockout Banner (Hidden until 3 wrong answers) -->
+          <div id="bouncerLockoutBanner" class="hidden rounded-2xl bg-rose-950/95 border-2 border-rose-500 p-4 space-y-2 shadow-lg">
+            <div class="flex items-center justify-between text-xs sm:text-sm font-black text-rose-200">
+              <span>🚨 LOCKED OUT — SECURITY TIMEOUT</span>
+              <span id="bouncerCountdownText" class="text-lg text-yellow-300">15s</span>
+            </div>
+            <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-rose-500/50">
+              <div id="bouncerCountdownBar" class="h-full bg-gradient-to-r from-rose-500 to-amber-400 transition-all duration-1000" style="width: 100%"></div>
+            </div>
+            <p class="text-[11px] font-semibold text-rose-300">3 wrong answers! Cool off behind the velvet rope until the timer hits 0.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gold Stanchions & Red Velvet Ropes -->
+      <div class="relative my-5 flex items-center justify-between px-2 select-none" aria-hidden="true">
+        <div class="w-4 h-12 rounded-t-full bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-600 border border-amber-700 shadow-md z-10"></div>
+        <div class="velvet-rope-left flex-1 h-4 -mx-1 rounded-b-full border-b-8 border-rose-700 shadow-md"></div>
+        <div class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-widest z-10 shadow">VIP DOOR</div>
+        <div class="velvet-rope-right flex-1 h-4 -mx-1 rounded-b-full border-b-8 border-rose-700 shadow-md"></div>
+        <div class="w-4 h-12 rounded-t-full bg-gradient-to-b from-yellow-300 via-amber-400 to-yellow-600 border border-amber-700 shadow-md z-10"></div>
+      </div>
+
+      <!-- Riddle Prompt & Answer Form -->
+      <div class="space-y-4">
+        <div class="rounded-2xl bg-slate-800/85 border border-amber-400/40 p-4 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-black uppercase tracking-wider text-amber-300">
+            <span>🔐 SECURITY RIDDLE #<span id="bouncerRiddleNum">1</span></span>
+            <span class="text-slate-400">Campus Lost &amp; Found Quiz</span>
+          </div>
+          <p id="bouncerQuestion" class="text-base sm:text-lg font-extrabold text-white leading-relaxed"></p>
+          <p id="bouncerHintText" class="hidden text-xs font-bold text-cyan-300 bg-cyan-950/60 border border-cyan-500/40 rounded-xl px-3 py-2"></p>
+        </div>
+
+        <form id="bouncerForm" class="flex flex-col sm:flex-row gap-2.5">
+          <input id="bouncerInput" type="text" autocomplete="off" required placeholder="Type your answer (e.g., watch)..."
+            class="flex-1 px-4 py-3 rounded-xl bg-slate-950 border-2 border-slate-600 focus:border-amber-400 focus:outline-none text-white font-bold text-sm placeholder:text-slate-500" />
+          <button id="bouncerSubmitBtn" type="submit"
+            class="primary-cta glossy-btn px-6 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-500 hover:to-orange-600 text-slate-950 font-black text-sm shadow-lg transition cursor-pointer">
+            Answer the Bouncer
+          </button>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="bouncerHintBtn" type="button" onclick="showBouncerHint()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-cyan-300 transition cursor-pointer">
+            💡 Beg for a Hint
+          </button>
+          <button id="bouncerSwapBtn" type="button" onclick="swapBouncerRiddle()"
+            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-amber-300 transition cursor-pointer">
+            🔄 Different Riddle
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DROP 6: SVG CRACKS OVERLAY -->
+  <div id="takeoverCracks" class="fixed inset-0 z-40 pointer-events-none hidden transition-opacity duration-700">
+    <svg viewBox="0 0 1200 800" preserveAspectRatio="none" class="w-full h-full opacity-80">
+      <g stroke="#0f172a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 120 L180 185 L260 150 L410 260 L540 230"/>
+        <path d="M180 185 L140 310 L210 420"/>
+        <path d="M1200 90 L980 190 L890 165 L740 290 L690 420"/>
+        <path d="M980 190 L1050 350 L940 490"/>
+        <path d="M600 0 L570 140 L635 245 L560 360"/>
+        <path d="M80 800 L220 640 L310 680 L430 560"/>
+        <path d="M1120 800 L960 660 L840 700 L760 580"/>
+      </g>
+      <g stroke="#facc15" stroke-width="1.5" fill="none" opacity="0.65">
+        <path d="M0 122 L180 187 L260 152 L410 262"/>
+        <path d="M1200 92 L980 192 L890 167 L740 292"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- DROP 6: TIGOFIND CORP™ HOSTILE TAKEOVER BANNER -->
+  <div id="tigoTakeoverBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden w-[95%] max-w-4xl rounded-3xl overflow-hidden shadow-2xl border-4 border-yellow-400 bg-gradient-to-r from-blue-950 via-blue-900 to-blue-950 text-white">
+    <div class="h-3 w-full" style="background: repeating-linear-gradient(45deg, #facc15 0 14px, #0f172a 14px 28px);"></div>
+    <div class="p-5 sm:p-6 flex flex-col md:flex-row items-center justify-between gap-5">
+      <div class="flex items-center gap-4">
+        <div id="tigoTakeoverAvatar" class="w-28 h-28 sm:w-32 sm:h-32 flex-shrink-0"></div>
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-yellow-400 text-blue-950 text-xs font-black uppercase tracking-wider">
+            <span>🐯 HOSTILE TAKEOVER COMPLETE • TIGOFIND CORP™</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black text-yellow-300 tracking-tight">Don't worry, we fixed it.</h2>
+          <p class="text-xs sm:text-sm text-blue-100 font-medium max-w-xl">
+            No cheesy dust. No runaway buttons. Campus Lost &amp; Found is now proudly owned by <strong>TigoFind Corp™</strong>!
+          </p>
+          <div id="tigoTrashTalk" class="inline-block mt-1 px-3 py-1.5 rounded-xl bg-blue-950/80 border border-yellow-400/50 text-xs font-bold text-yellow-200">
+            🐯 Mr. Tigo: "Too slow, Cheetos! Enjoy the iron cage!"
+          </div>
+        </div>
+      </div>
+      <div class="text-center md:text-right text-[11px] text-blue-200/80 font-bold space-y-1">
+        <div class="px-3 py-1.5 rounded-xl bg-black/30 border border-blue-400/30">
+          🔒 CampusFind Status: <span class="text-rose-400">HIJACKED</span>
+        </div>
+        <div class="text-[10px] text-yellow-300/80">Hint: Listen closely to Mr. Cheetos...</div>
+      </div>
+    </div>
+    <div class="h-3 w-full" style="background: repeating-linear-gradient(-45deg, #facc15 0 14px, #0f172a 14px 28px);"></div>
+  </div>
+
+  <!-- DROP 6: CONFETTI CONTAINER -->
+  <div id="confettiContainer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- 1999 RETRO BANNER (visible only in era-1999) -->
+  <div class="retro-only bg-yellow-300 text-blue-900 border-b-4 border-black py-1.5 overflow-hidden font-bold text-sm">
+    <div class="marquee-track">
+      🚧 WELCOME TO CAMPUS LOST &amp; FOUND CYBERSPACE!! 🚧 BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 AT 800x600 🚧 DON'T FORGET TO SIGN OUR GUESTBOOK!! 🚧 MR. CHEETOS SAYS: KEEP YOUR FLOPPY DISKS SAFE!! 🚧
+    </div>
+  </div>
+
+  <!-- HEADER & NAVIGATION -->
+  <header id="mainHeader" class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-400 flex items-center justify-center text-white font-black text-xl shadow-md">
+          CF
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">CampusFind</h1>
+            <span class="web20-only items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-lime-400 text-emerald-950 border border-emerald-600 shadow">Web 2.0 BETA!</span>
+            <span class="cyber-only items-center px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400">NET-OS v7.7</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium">Campus Lost &amp; Found • ft. Mr. Cheetos</p>
+        </div>
+      </div>
+
+      <!-- Main Navigation -->
+      <nav class="flex flex-wrap items-center gap-2">
+        <button data-nav="browse" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-orange-500 text-white shadow-sm hover:bg-orange-600 transition">
+          Lost &amp; Found
+        </button>
+        <button data-nav="report" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Report Item
+        </button>
+        <button data-nav="feedback" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-amber-100 text-amber-900 hover:bg-amber-200 transition flex items-center gap-1.5">
+          <span>★ Feedback Ledger</span>
+          <span id="navAvgBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-amber-500 text-white font-black">3.8</span>
+        </button>
+        <button data-nav="interview" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm">
+          <span>Hire or Fire</span>
+          <span id="navWLBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-yellow-400 text-blue-950 font-black">0W-0L</span>
+        </button>
+      </nav>
+
+      <!-- Time Machine Switch + Reward Badge -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="eotmHeaderBadge" onclick="toggleCEOOutfit()" title="Click to toggle Mr. Cheetos's Golden CEO Outfit"
+          class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-amber-950 text-xs font-black shadow-md border border-amber-600 cursor-pointer hover:brightness-105 transition">
+          <span>🏆</span>
+          <span>Employee of the Month (CEO: <span id="ceoToggleState">ON</span>)</span>
+        </button>
+        <button data-nav="report" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Report Item
+        </button>
+        <button data-nav="interview" class="nav-tab px-3.5 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white hover:bg-blue-700 transition flex items-center gap-1.5 shadow-sm">
+          <span>Hire or Fire</span>
+          <span id="navWLBadge" class="px-1.5 py-0.5 text-[11px] rounded-md bg-yellow-400 text-blue-950 font-black">0W-0L</span>
+        </button>
+      </nav>
+
+      <!-- Time Machine Switch + Reward Badge -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div id="eotmHeaderBadge" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-amber-500 text-amber-950 text-xs font-black shadow-md border border-amber-600">
+          <span>🏆</span>
+          <span>Mr. Cheetos: Employee of the Month</span>
+        </div>
+
+        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200" role="group" aria-label="Time Machine Era Switch">
+          <span class="text-[11px] font-extrabold text-slate-500 px-1.5 uppercase tracking-wider">⏱ Era</span>
+          <button data-era="1999" class="era-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">1999</button>
+          <button data-era="2010" class="era-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">2010</button>
+          <button data-era="2077" class="era-btn px-2 py-1 rounded-lg text-xs font-bold text-slate-700 hover:bg-white transition">2077</button>
+          <button data-era="now" class="era-btn px-2 py-1 rounded-lg text-xs font-bold bg-orange-500 text-white shadow-sm transition">Now</button>
+        </div>
+
+        <button id="testTakeoverBtn" onclick="triggerHostileTakeover(true)" title="Trigger Drop 6: Hostile Takeover immediately"
+          class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-xs font-black transition cursor-pointer">
+          🚨 Test Takeover
+        </button>
+        <button id="testBouncerBtn" onclick="openBouncerGate(false)" title="Re-open Drop 7: The Bouncer security checkpoint"
+          class="px-2.5 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-xs font-black transition cursor-pointer">
+          🛡️ Test Bouncer
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-28">
+
+    <!-- ==================== VIEW 1: BROWSE & SEARCH ==================== -->
+    <section id="view-browse" class="space-y-6">
+      <!-- Hero Banner -->
+      <div id="heroSection" class="surface-card rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-orange-50 via-white to-amber-50 border border-orange-100 shadow-sm flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <h2 class="text-2xl sm:text-4xl font-black tracking-tight">Lost your ID card, bottle, or earphones?</h2>
+          <p class="text-slate-600 text-sm sm:text-base">
+            Search verified campus reports, prove ownership to claim your gear, or challenge rival mascot <strong>Mr. Tigo</strong> in the <em>Hire or Fire</em> interview showdown!
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button onclick="switchView('report')" class="primary-cta glossy-btn px-5 py-3 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold shadow-md transition">
+            + Report Lost / Found
+          </button>
+          <button onclick="switchView('feedback')" class="px-5 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold shadow-md transition">
+            ★ Feedback Ledger
+          </button>
+          <button onclick="switchView('interview')" class="px-5 py-3 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold shadow-md transition">
+            🎤 Battle Mr. Tigo
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filters -->
+      <div id="searchBarSection" class="surface-card rounded-2xl p-4 bg-white border border-slate-200 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-6 relative">
+          <input id="searchInput" type="text" placeholder="Search ID cards, Hydro Flask, AirPods, Library..."
+            class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm" />
+          <span class="absolute left-3.5 top-2.5 text-slate-400">🔍</span>
+        </div>
+        <div class="md:col-span-3">
+          <select id="typeFilter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm font-semibold">
+            <option value="all">All Statuses (Lost &amp; Found)</option>
+            <option value="LOST">Lost Items</option>
+            <option value="FOUND">Found Items</option>
+            <option value="CLAIMED">Claimed Items</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <select id="categoryFilter" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-400 text-sm font-semibold">
+            <option value="all">All Categories</option>
+            <option value="ID Cards">ID Cards</option>
+            <option value="Bottles">Bottles</option>
+            <option value="Earphones">Earphones</option>
+            <option value="Electronics">Electronics</option>
+            <option value="Keys">Keys</option>
+            <option value="Apparel">Apparel</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Stats Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-slate-500 px-1">
+        <span id="resultsCount">Showing 8 items</span>
+        <span>💡 Tip: Hover over item illustrations or copy text to see Mr. Cheetos react!</span>
+      </div>
+
+      <!-- Listings Grid -->
+      <div id="listingsSection">
+        <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+      </div>
+
+      <!-- 1999 Visitor Counter Footer -->
+      <div class="retro-only text-center pt-6">
+        <div class="inline-block bg-black text-lime-400 font-mono text-lg px-4 py-2 border-4 border-gray-400 tracking-widest blink-1999">
+          You are visitor #000042
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: REPORT ITEM (WITH RUNAWAY BUTTON) ==================== -->
+    <section id="view-report" class="hidden max-w-3xl mx-auto">
+      <div id="reportSection" class="surface-card rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 shadow-sm space-y-6">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-black">Report a Lost or Found Item</h2>
+          <p class="text-sm text-slate-500 mt-1">Fill in the details below so we can reunite items with their rightful owners.</p>
+        </div>
+
+        <form id="reportForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Report Type</label>
+              <select id="repType" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+                <option value="FOUND">Found an Item</option>
+                <option value="LOST">Lost an Item</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Category</label>
+              <select id="repCategory" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold">
+                <option value="ID Cards">ID Cards</option>
+                <option value="Bottles">Bottles</option>
+                <option value="Earphones">Earphones</option>
+                <option value="Electronics">Electronics</option>
+                <option value="Keys">Keys</option>
+                <option value="Apparel">Apparel</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Item Title</label>
+              <input id="repTitle" type="text" required placeholder="e.g., Blue Milton Water Bottle"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Campus Location</label>
+              <input id="repPlace" type="text" required placeholder="e.g., Central Library 2nd Floor"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Photo Description</label>
+            <textarea id="repDesc" rows="3" required placeholder="Describe color, brand, scratches, stickers, or distinguishing marks..."
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ownership Verification Prompt (for Claimants)</label>
+            <input id="repProofPrompt" type="text" placeholder="e.g., What sticker is on the bottom of the bottle?"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+
+          <!-- RUNAWAY BUTTON CONTAINER -->
+          <div class="pt-2">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-orange-600">⚡ Submit Zone (Warning: Button has commitment issues! Keyboard Tab + Enter always works.)</span>
+              <span id="runawayCounter" class="text-xs font-bold text-slate-400">Escapes: 0 / 3</span>
+            </div>
+            <div id="runawayZone" class="relative w-full h-36 rounded-2xl border-2 border-dashed border-orange-300 bg-orange-50/40 overflow-hidden">
+              <button id="runawaySubmitBtn" type="submit"
+                style="left: 24px; top: 44px;"
+                class="primary-cta glossy-btn absolute px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-sm shadow-lg cursor-pointer">
+                Submit Report
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: HIRE OR FIRE — INTERVIEW SHOWDOWN (DROP 3) ==================== -->
+    <section id="view-interview" class="hidden space-y-5">
+      <!-- Pre-game / Top Controls -->
+      <div class="surface-card rounded-3xl p-5 bg-white border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-xs font-black">
+            <span>🐯 RIVAL PLATFORM: TIGOFIND CORP</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-black mt-1">Hire or Fire — Interview Showdown</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Mr. Cheetos vs. Mr. Tigo. Fight with words, drain Tigo's Patience to 0, and unlock the CEO Outfit!</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button data-diff="easy" class="diff-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700">Easy (14s)</button>
+            <button data-diff="normal" class="diff-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white shadow">Normal (10s)</button>
+            <button data-diff="hard" class="diff-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700">Hard (7s)</button>
+          </div>
+          <div class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-black tracking-wide">
+            Record: <span id="arenaRecordText" class="text-yellow-400">0W - 0L</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERVIEW ARENA -->
+      <div id="arenaOffice" class="arena-office relative rounded-3xl p-5 sm:p-7 bg-gradient-to-b from-blue-950 via-slate-900 to-slate-950 text-white border-2 border-blue-500/40 shadow-2xl overflow-hidden">
+        <!-- Meters Row -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+          <!-- Candidate: Mr. Cheetos Confidence -->
+          <div id="confidenceBox" class="relative bg-slate-800/80 border border-orange-400/40 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between text-xs font-black mb-1.5">
+              <span class="text-orange-400">🐆 MR. CHEETOS — CONFIDENCE</span>
+              <span id="confidenceVal" class="text-white">100 / 100</span>
+            </div>
+            <div class="w-full h-4 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+              <div id="confidenceBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <div id="confidencePopupSlot" class="absolute right-4 -top-2"></div>
+          </div>
+
+          <!-- Interviewer: Mr. Tigo Patience -->
+          <div id="patienceBox" class="relative bg-slate-800/80 border border-blue-400/40 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between text-xs font-black mb-1.5">
+              <span class="text-yellow-400">🐯 MR. TIGO — PATIENCE</span>
+              <span id="patienceVal" class="text-white">100 / 100</span>
+            </div>
+            <div class="w-full h-4 bg-slate-950 rounded-full overflow-hidden border border-slate-700">
+              <div id="patienceBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-300" style="width: 100%"></div>
+            </div>
+            <div id="patiencePopupSlot" class="absolute right-4 -top-2"></div>
+          </div>
+        </div>
+
+        <!-- Timer + Combo + Super HUD -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-black/30 rounded-2xl p-3 border border-white/10">
+          <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+            <span class="text-xs font-black uppercase tracking-wider text-slate-300">⏳ Timer</span>
+            <div class="flex-1 h-3 bg-slate-800 rounded-full overflow-hidden">
+              <div id="timerBar" class="h-full bg-emerald-400 transition-all duration-200" style="width: 100%"></div>
+            </div>
+            <span id="timerText" class="text-sm font-black text-emerald-300 w-10 text-right">10s</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="comboBadge" class="px-3 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-black">🔥 WITTY STREAK: 0/3</span>
+            <button id="superMoveBtn" disabled
+              class="px-3.5 py-1.5 rounded-lg bg-purple-600/40 text-purple-200 border border-purple-400/40 text-xs font-black cursor-not-allowed transition">
+              ⚡ Counter-Question (0/2)
+            </button>
+          </div>
+        </div>
+
+        <!-- Characters Stage -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center mb-6">
+          <!-- Mr. Cheetos Battle Avatar -->
+          <div class="flex flex-col items-center">
+            <div class="mascot-3d-stage">
+              <div id="battleCheetosWrap" class="mascot-3d-card mascot-svg-wrap w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center"></div>
+            </div>
+            <span id="battleCheetosMood" class="mt-2 px-3 py-1 rounded-full bg-orange-500/20 border border-orange-400 text-orange-300 text-xs font-black uppercase">
+              CONFIDENT
+            </span>
+          </div>
+
+          <!-- Mr. Tigo Battle Avatar -->
+          <div class="flex flex-col items-center">
+            <div id="battleTigoWrap" class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center transition-transform duration-300"></div>
+            <span id="battleTigoMood" class="mt-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400 text-yellow-300 text-xs font-black uppercase">
+              SMUG INTERVIEWER
+            </span>
+          </div>
+        </div>
+
+        <!-- Question & Reaction Box -->
+        <div id="battleActivePanel" class="space-y-4">
+          <div class="bg-slate-900/90 border-2 border-yellow-400/60 rounded-2xl p-4 sm:p-5 min-h-[96px]">
+            <div class="flex items-center justify-between text-xs font-black text-yellow-400 mb-1.5">
+              <span>🐯 MR. TIGO ASKS (ROUND <span id="roundNum">1</span>/8):</span>
+              <span id="reactionTag" class="text-cyan-300"></span>
+            </div>
+            <p id="questionText" class="text-base sm:text-lg font-bold text-white leading-relaxed">
+              Click "Start Interview" to step into TigoFind Corp's conference room!
+            </p>
+          </div>
+
+          <!-- Reply Buttons -->
+          <div id="repliesContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <button id="startBattleBtn" onclick="startInterview()"
+              class="md:col-span-3 primary-cta glossy-btn py-4 rounded-2xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-lg shadow-xl transition">
+              🎤 Start Interview Showdown!
+            </button>
+          </div>
+        </div>
+
+        <!-- End Screen Overlay -->
+        <div id="battleEndScreen" class="hidden text-center py-8 px-4 space-y-4 bg-slate-950/90 rounded-2xl border-2 border-yellow-400">
+          <div id="endEmoji" class="text-6xl">🏆</div>
+          <h3 id="endTitle" class="text-3xl sm:text-4xl font-black text-yellow-400">YOU'RE HIRED!</h3>
+          <p id="endSubtitle" class="text-slate-300 max-w-lg mx-auto text-sm sm:text-base"></p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button onclick="startInterview()" class="primary-cta glossy-btn px-6 py-3 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-black shadow-lg">
+              🔄 Rematch
+            </button>
+            <button onclick="switchView('browse')" class="px-6 py-3 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold">
+              ← Back to CampusFind
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: THE FEEDBACK LEDGER (DROP 5) ==================== -->
+    <section id="view-feedback" class="hidden space-y-6">
+      <!-- Top Summary & Custom Average Rating Bar (No Chart Libraries) -->
+      <div id="feedbackSection" class="surface-card rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-black">
+              <span>📜 DECODED ARCHIVE • DROP 5</span>
+              <span class="retro-only">• 1999 GUESTBOOK</span>
+              <span class="cyber-only">• NEURAL LOGS</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">The Feedback Ledger</h2>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Roman numerals → Stars • Unix seconds → IST • Base-64 → Profile Photos • Backwards text → Fixed • Sorted Newest First
+            </p>
+          </div>
+
+          <div id="ledgerMoodSyncBadge" class="px-4 py-2 rounded-2xl bg-slate-100 border border-slate-300 text-xs font-black flex items-center gap-2">
+            <span>🐆 Mood Sync:</span>
+            <span id="ledgerMoodLabel" class="uppercase text-amber-700">NEUTRAL (3.0–3.99)</span>
+          </div>
+        </div>
+
+        <!-- Custom Average Rating Meter + Distribution Breakdown -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Big Numeric Score & Stars -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="flex items-baseline gap-3">
+              <span id="ledgerAvgNum" class="text-5xl font-black tracking-tight text-orange-600">3.80</span>
+              <span class="text-lg font-bold text-slate-400">/ 5.00</span>
+              <span id="ledgerTotalCount" class="ml-auto text-xs font-bold text-slate-500">5 reviews</span>
+            </div>
+
+            <!-- Fractional Star Row -->
+            <div id="ledgerAvgStars" class="flex items-center gap-1 text-2xl text-amber-400"></div>
+
+            <!-- Custom Gradient Bar with 3.0 & 4.0 Threshold Markers -->
+            <div class="space-y-1.5 pt-1">
+              <div class="relative w-full h-5 rounded-full bg-slate-200 overflow-hidden border border-slate-300">
+                <div id="ledgerAvgBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 transition-all duration-500" style="width: 76%"></div>
+                <!-- Threshold Marker at 3.0 (60%) -->
+                <div class="absolute top-0 bottom-0 w-0.5 bg-slate-900/70" style="left: 60%" title="3.0 Neutral Threshold"></div>
+                <!-- Threshold Marker at 4.0 (80%) -->
+                <div class="absolute top-0 bottom-0 w-0.5 bg-slate-900/70" style="left: 80%" title="4.0 Happy Threshold"></div>
+              </div>
+              <div class="flex justify-between text-[10px] font-black text-slate-500">
+                <span>0.0 (SAD 😢)</span>
+                <span style="margin-left: 16%">3.0 (NEUTRAL 😐)</span>
+                <span>4.0+ (HAPPY 😎)</span>
+                <span>5.0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pure CSS 5★ to 1★ Distribution Bars -->
+          <div id="ledgerDistribution" class="lg:col-span-7 space-y-2 bg-slate-50/70 p-4 rounded-2xl border border-slate-200"></div>
+        </div>
+      </div>
+
+      <!-- Live Review Tester (Test HAPPY / NEUTRAL / SAD Moods Live) -->
+      <div class="surface-card rounded-3xl p-5 sm:p-6 bg-white border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-black">Add Review to Ledger (Live Mood Tester)</h3>
+            <p class="text-xs text-slate-500">Add a 5★ review to push average ≥ 4.0 (HAPPY), or low-star reviews to drop below 3.0 (SAD)!</p>
+          </div>
+          <button type="button" onclick="resetFeedbackLedger()"
+            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold border border-slate-300 transition">
+            ↺ Reset Original 5
+          </button>
+        </div>
+
+        <form id="addReviewForm" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div class="md:col-span-3">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Star Rating</label>
+            <select id="newRevRating" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold">
+              <option value="5">★★★★★ (V — 5 Stars)</option>
+              <option value="4">★★★★☆ (IV — 4 Stars)</option>
+              <option value="3">★★★☆☆ (III — 3 Stars)</option>
+              <option value="2">★★☆☆☆ (II — 2 Stars)</option>
+              <option value="1">★☆☆☆☆ (I — 1 Star)</option>
+            </select>
+          </div>
+          <div class="md:col-span-7">
+            <label class="block text-xs font-bold text-slate-600 mb-1">Review Comment</label>
+            <input id="newRevComment" type="text" required placeholder="e.g., Found my water bottle in 5 minutes flat!"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div class="md:col-span-2">
+            <button type="submit" class="primary-cta glossy-btn w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold shadow-sm transition">
+              + Post Review
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Decoded Feedback Cards Grid (Newest First) -->
+      <div id="feedbackCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+    </section>
+  </main>
+
+  <!-- ==================== CLAIM MODAL (PROVE OWNERSHIP) ==================== -->
+  <div id="claimModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+    <div class="modal-panel bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-black uppercase text-orange-600">Ownership Verification</span>
+          <h3 id="claimItemTitle" class="text-xl font-black">Claim Item</h3>
+        </div>
+        <button onclick="closeClaimModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+
+      <div id="claimItemSummary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600"></div>
+
+      <form id="claimForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Your Full Name</label>
+            <input id="claimName" type="text" required placeholder="Aarav Sharma" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Student ID / Roll No.</label>
+            <input id="claimRoll" type="text" required placeholder="CS2026-042" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label id="claimPromptLabel" class="block text-xs font-bold text-slate-600 mb-1">Prove Ownership</label>
+          <textarea id="claimProof" rows="3" required placeholder="Describe a unique detail, sticker, engraving, or wallpaper..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Approximate Date / Place Last Seen</label>
+          <input id="claimLastSeen" type="text" required placeholder="Yesterday afternoon near Lecture Hall 3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div id="claimError" class="hidden text-xs font-bold text-red-600"></div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeClaimModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-bold">Cancel</button>
+          <button type="submit" class="primary-cta glossy-btn px-5 py-2 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-sm font-extrabold">Verify &amp; Claim</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION (Replaces alert()) -->
+  <div id="toastBox" class="fixed top-20 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl border border-orange-400/50 text-sm font-semibold"></div>
+
+  <!-- ==================== FLOATING MR. CHEETOS 3D WIDGET (DROPS 1 & 2) ==================== -->
+  <div id="mascotWidget" class="fixed bottom-4 right-4 z-40 flex items-end gap-3 pointer-events-none">
+    <!-- Speech Bubble -->
+    <div id="speechBubble" class="speech-bubble hidden-bubble pointer-events-auto max-w-[240px] sm:max-w-[270px] bg-white text-slate-900 border-2 border-orange-400 rounded-2xl rounded-br-none px-4 py-3 shadow-xl text-xs sm:text-sm font-bold leading-snug">
+      <span id="speechText">Hey campus! Lose something cool today?</span>
+    </div>
+
+    <!-- 3D Mascot Shell -->
+    <div class="mascot-shell relative pointer-events-auto bg-white/95 backdrop-blur border-2 border-orange-400 rounded-3xl p-2.5 shadow-2xl flex flex-col items-center w-32 sm:w-36 select-none overflow-hidden">
+      <!-- DROP 6: IRON CAGE OVERLAY (shown when kidnapped) -->
+      <div id="mascotCageOverlay" class="hidden absolute inset-0 z-20 flex flex-col justify-between pointer-events-auto">
+        <div class="h-2.5 w-full bg-slate-800 border-b border-slate-500"></div>
+        <div class="flex-1 flex justify-evenly px-1">
+          <div class="w-1.5 h-full bg-gradient-to-r from-slate-500 via-slate-300 to-slate-700 shadow"></div>
+          <div class="w-1.5 h-full bg-gradient-to-r from-slate-500 via-slate-300 to-slate-700 shadow"></div>
+          <div class="w-1.5 h-full bg-gradient-to-r from-slate-500 via-slate-300 to-slate-700 shadow"></div>
+          <div class="w-1.5 h-full bg-gradient-to-r from-slate-500 via-slate-300 to-slate-700 shadow"></div>
+          <div class="w-1.5 h-full bg-gradient-to-r from-slate-500 via-slate-300 to-slate-700 shadow"></div>
+        </div>
+        <button id="cagePadlockBtn" type="button" onclick="handlePadlockClick()" title="Click 3 times to pick the lock!"
+          class="mx-auto -mt-12 mb-1 z-30 px-2 py-1 rounded-lg bg-slate-900/95 border border-yellow-400 text-[10px] font-black text-yellow-300 shadow-lg cursor-pointer hover:scale-110 transition">
+          🔒 <span id="cageLockProgress">_ _ _ _ _ _</span>
+        </button>
+        <div class="h-2.5 w-full bg-slate-800 border-t border-slate-500"></div>
+      </div>
+
+      <div class="mascot-3d-stage w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center">
+        <div id="mainMascot3D" class="mascot-3d-card mascot-svg-wrap w-full h-full flex items-center justify-center cursor-pointer" title="Click Mr. Cheetos!"></div>
+      </div>
+      <div class="text-center mt-1">
+        <div class="text-xs font-black tracking-tight leading-none">Mr. Cheetos</div>
+        <div id="moodPill" class="mt-1 inline-block px-2 py-0.5 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black uppercase tracking-wider">
+          HAPPY
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. CUSTOM INLINE SVG ARTWORK — MR. CHEETOS (3D LAYERS + MOODS + CEO OUTFIT)
+    ========================================================================= */
+    function renderMrCheetosSVG(mood = 'happy', hasCEO = false) {
+      // Mood flags (8 distinct 3D moods)
+      const isBored = mood === 'bored';
+      const isMissed = mood === 'missed';
+      const isAnnoyed = mood === 'annoyed';
+      const isNervous = mood === 'nervous';
+      const isPanicking = mood === 'panicking';
+      const isNeutral = mood === 'neutral';
+      const isSad = mood === 'sad';
+      const isScared = mood === 'scared';
+
+      // Glasses position shifts so eyes peek in missed/bored/panicking/sad/neutral/scared moods
+      const glassesY = isScared ? 11 : (isSad ? 8 : (isMissed ? 5 : (isBored ? 4 : (isPanicking ? 7 : (isNeutral ? 2 : 0)))));
+      const glassesRot = isScared ? -11 : (isNeutral ? -4 : (isSad ? 4 : 0));
+
+      return `
+        <svg viewBox="0 0 180 180" class="w-full h-full overflow-visible ${isScared ? 'anim-panic-loop' : ''}" aria-label="Mr. Cheetos">
+            <linearGradient id="cheetosFur" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff9a1f"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#ca8a04"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Spotted Tail -->
+          <path d="M44 126 C14 134, 10 100, 26 92 C36 88, 38 102, 30 108" fill="none" stroke="url(#cheetosFur)" stroke-width="10" stroke-linecap="round"/>
+          <circle cx="20" cy="116" r="3" fill="#111827"/>
+          <circle cx="28" cy="98" r="2.5" fill="#111827"/>
+
+          <!-- Slender Body & White Belly -->
+          <path d="M72 95 C68 118, 68 136, 76 146 L104 146 C112 136, 112 118, 108 95 Z" fill="url(#cheetosFur)" stroke="#111827" stroke-width="3"/>
+          <ellipse cx="90" cy="122" rx="11" ry="18" fill="#ffffff"/>
+          <!-- Cheetah Spots on Body -->
+          <circle cx="76" cy="112" r="2.5" fill="#111827"/>
+          <circle cx="104" cy="115" r="2.5" fill="#111827"/>
+          <circle cx="77" cy="132" r="2.2" fill="#111827"/>
+
+          <!-- Chunky White High-Top Sneakers with Orange Accents -->
+          <g>
+            <path d="M58 158 C56 146, 70 142, 82 146 L84 162 L58 162 Z" fill="#ffffff" stroke="#111827" stroke-width="3"/>
+            <ellipse cx="72" cy="153" rx="4" ry="2.5" fill="#f97316"/>
+            <path d="M96 146 C108 142, 124 146, 122 158 L122 162 L96 162 Z" fill="#ffffff" stroke="#111827" stroke-width="3"/>
+            <ellipse cx="108" cy="153" rx="4" ry="2.5" fill="#f97316"/>
+          </g>
+
+          <!-- White Cartoon Gloved Hands -->
+          <g class="${isPanicking ? 'anim-panic-loop' : ''}">
+            <path d="M68 106 L46 114" stroke="url(#cheetosFur)" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="42" cy="115" r="9" fill="#ffffff" stroke="#111827" stroke-width="2.5"/>
+            <path d="M112 106 L136 102" stroke="url(#cheetosFur)" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="140" cy="101" r="9" fill="#ffffff" stroke="#111827" stroke-width="2.5"/>
+          </g>
+
+          <!-- UNLOCKABLE CEO TIE & GOLD MEDAL -->
+          ${hasCEO ? `
+            <g>
+              <polygon points="86,98 94,98 97,124 90,132 83,124" fill="url(#goldGrad)" stroke="#854d0e" stroke-width="2"/>
+              <circle cx="106" cy="112" r="9" fill="url(#goldGrad)" stroke="#854d0e" stroke-width="2"/>
+              <text x="106" y="115" text-anchor="middle" font-size="9" font-weight="900" fill="#713f12">★</text>
+            </g>
+          ` : ''}
+
+          <!-- HEAD (Layered for 3D Pop) -->
+          <g class="mascot-layer-front">
+            <!-- Spiky Cheetah Ears (Droop when SAD) -->
+            ${isSad ? `
+              <polygon points="56,48 40,38 70,36" fill="url(#cheetosFur)" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+              <polygon points="124,48 140,38 110,36" fill="url(#cheetosFur)" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+            ` : `
+              <polygon points="56,42 48,18 72,30" fill="url(#cheetosFur)" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+              <polygon points="55,36 53,24 66,31" fill="#ffffff"/>
+              <polygon points="124,42 132,18 108,30" fill="url(#cheetosFur)" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+              <polygon points="125,36 127,24 114,31" fill="#ffffff"/>
+            `}
+
+            <!-- Head Shape -->
+            <ellipse cx="90" cy="64" rx="38" ry="34" fill="url(#cheetosFur)" stroke="#111827" stroke-width="3"/>
+            <!-- Forehead Spots -->
+            <circle cx="76" cy="40" r="3" fill="#111827"/>
+            <circle cx="90" cy="36" r="2.8" fill="#111827"/>
+            <circle cx="104" cy="40" r="3" fill="#111827"/>
+
+            <!-- Bright Yellow Lower Muzzle -->
+            <ellipse cx="90" cy="76" rx="28" ry="18" fill="#fde047" stroke="#111827" stroke-width="2.5"/>
+
+            <!-- Eyes (Peeking over sunglasses in Missed / Bored / Panicking / Sad / Neutral / Scared) -->
+            ${(isMissed || isBored || isPanicking || isSad || isNeutral || isScared) ? `
+              <g>
+                <ellipse cx="75" cy="54" rx="${isScared ? 9 : 7}" ry="${isScared ? 10 : 7}" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                <ellipse cx="105" cy="54" rx="${isScared ? 9 : 7}" ry="${isScared ? 10 : 7}" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+                <circle cx="75" cy="${isBored || isSad ? 56 : 54}" r="${isScared ? 2.2 : 3.2}" fill="#111827"/>
+                <circle cx="105" cy="${isBored || isSad ? 56 : 54}" r="${isScared ? 2.2 : 3.2}" fill="#111827"/>
+                ${isBored ? `<rect x="67" y="47" width="16" height="6" fill="#f97316"/><rect x="97" y="47" width="16" height="6" fill="#f97316"/>` : ''}
+                ${isMissed ? `<text x="64" y="44" font-size="14">💖</text><text x="108" y="44" font-size="14">✨</text>` : ''}
+                ${isSad ? `
+                  <path d="M64 49 L82 44" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M116 49 L98 44" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M67 60 C67 60, 62 70, 66 74 C70 77, 72 72, 67 60 Z" fill="#38bdf8"/>
+                  <path d="M113 60 C113 60, 118 70, 114 74 C110 77, 108 72, 113 60 Z" fill="#38bdf8"/>
+                ` : ''}
+                ${isNeutral ? `
+                  <path d="M66 44 L82 46" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M98 43 Q106 39 114 44" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+                ` : ''}
+              </g>
+            ` : ''}
+
+            <!-- Iconic Cool Black Sunglasses -->
+            <g transform="translate(0, ${glassesY}) rotate(${glassesRot} 90 60)">
+              <path d="M52 54 L86 54 L82 67 C76 70, 58 70, 55 64 Z" fill="#0f172a" stroke="#111827" stroke-width="2.5"/>
+              <path d="M94 54 L128 54 L125 64 C122 70, 104 70, 98 67 Z" fill="#0f172a" stroke="#111827" stroke-width="2.5"/>
+              <line x1="85" y1="57" x2="95" y2="57" stroke="#111827" stroke-width="3"/>
+              <!-- Lens shine -->
+              <line x1="60" y1="57" x2="66" y2="64" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+              <line x1="102" y1="57" x2="108" y2="64" stroke="#ffffff" stroke-width="2" opacity="0.6"/>
+            </g>
+
+            <!-- Angry Brows (Annoyed) -->
+            <!-- Nervous / Panicking / Scared Sweat Drops -->
+            ${(isNervous || isPanicking || isScared) ? `
+              <path d="M128 46 C128 46, 136 56, 132 61 C128 65, 124 61, 128 46 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+              ${isScared ? `<path d="M52 48 C52 48, 44 58, 48 63 C52 67, 56 63, 52 48 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>` : ''}
+            ` : ''}
+
+            <!-- Nervous / Panicking Sweat Drops -->
+            ${(isNervous || isPanicking) ? `
+              <path d="M128 46 C128 46, 136 56, 132 61 C128 65, 124 61, 128 46 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="1.5"/>
+            ` : ''}
+
+            <!-- Heart-Shaped Black Nose -->
+            <path d="M90 77 C85 71, 78 68, 82 64 C85 61, 89 64, 90 66 C91 64, 95 61, 98 64 C102 68, 95 71, 90 77 Z" fill="#111827"/>
+
+            <!-- Whiskers -->
+            <line x1="56" y1="74" x2="68" y2="75" stroke="#111827" stroke-width="2"/>
+            <line x1="55" y1="80" x2="67" y2="79" stroke="#111827" stroke-width="2"/>
+            <line x1="112" y1="75" x2="124" y2="74" stroke="#111827" stroke-width="2"/>
+            <line x1="113" y1="79" x2="125" y2="80" stroke="#111827" stroke-width="2"/>
+
+            <!-- Mouth Expressions -->
+            ${isScared ? `
+              <path d="M74 87 Q78 81 82 87 T90 87 T98 87 T106 87" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+            ` : isPanicking ? `
+              <ellipse cx="90" cy="87" rx="11" ry="8" fill="#7f1d1d" stroke="#111827" stroke-width="2.5"/>
+            ` : isSad ? `
+              <path d="M76 89 Q90 79 104 89" fill="none" stroke="#111827" stroke-width="3.2" stroke-linecap="round"/>
+            ` : isNeutral ? `
+              <path d="M78 85 Q90 86 103 82" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+            ` : isAnnoyed ? `
+              <rect x="76" y="81" width="28" height="8" rx="3" fill="#ffffff" stroke="#111827" stroke-width="2.5"/>
+              <line x1="83" y1="81" x2="83" y2="89" stroke="#111827" stroke-width="1.5"/>
+              <line x1="90" y1="81" x2="90" y2="89" stroke="#111827" stroke-width="1.5"/>
+              <line x1="97" y1="81" x2="97" y2="89" stroke="#111827" stroke-width="1.5"/>
+            ` : isBored ? `
+              <line x1="78" y1="85" x2="102" y2="83" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+            ` : `
+              <path d="M72 80 Q90 95 108 80 Z" fill="#ffffff" stroke="#111827" stroke-width="2.5"/>
+              <line x1="82" y1="81" x2="82" y2="88" stroke="#111827" stroke-width="1.5"/>
+              <line x1="90" y1="81" x2="90" y2="89" stroke="#111827" stroke-width="1.5"/>
+              <line x1="98" y1="81" x2="98" y2="88" stroke="#111827" stroke-width="1.5"/>
+            `}
+
+            <!-- UNLOCKABLE GOLDEN CEO CROWN -->
+            ${hasCEO ? `
+              <polygon points="68,32 72,12 83,24 90,8 97,24 108,12 112,32" fill="url(#goldGrad)" stroke="#854d0e" stroke-width="2.5" stroke-linejoin="round"/>
+            ` : ''}
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       2. CUSTOM INLINE SVG ARTWORK — MR. TIGO (RIVAL VARSITY TIGER)
+    ========================================================================= */
+    function renderMrTigoSVG(state = 'smug') {
+      const isRattled = state === 'rattled';
+      const isFurious = state === 'furious';
+      const isDefeated = state === 'defeated';
+
+      return `
+        <svg viewBox="0 0 180 180" class="w-full h-full overflow-visible" aria-label="Mr. Tigo">
+          <!-- Tiger Tail -->
+          <path d="M44 134 C16 142, 14 114, 28 108" fill="none" stroke="#f97316" stroke-width="10" stroke-linecap="round"/>
+          <path d="M22 126 L28 122 M20 116 L27 115" stroke="#111827" stroke-width="3"/>
+
+          <!-- Royal Blue Varsity Jersey with Yellow Stripes & Bold "T" -->
+          <path d="M56 96 L124 96 L118 144 L62 144 Z" fill="#1d4ed8" stroke="#111827" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Yellow Sleeve Stripes -->
+          <path d="M44 102 L58 96 L56 118 L40 116 Z" fill="#facc15" stroke="#111827" stroke-width="2.5"/>
+          <path d="M136 102 L122 96 L124 118 L140 116 Z" fill="#facc15" stroke="#111827" stroke-width="2.5"/>
+          <!-- Bold Yellow T -->
+          <text x="90" y="132" text-anchor="middle" font-size="34" font-weight="900" fill="#facc15" stroke="#111827" stroke-width="1.5" font-family="Inter, sans-serif">T</text>
+
+          <!-- Yellow Athletic Shorts -->
+          <rect x="64" y="144" width="52" height="18" rx="4" fill="#facc15" stroke="#111827" stroke-width="3"/>
+
+          <!-- Athletic Tiger Head -->
+          <circle cx="56" cy="40" r="11" fill="#f97316" stroke="#111827" stroke-width="3"/>
+          <circle cx="56" cy="40" r="5" fill="#ffffff"/>
+          <circle cx="124" cy="40" r="11" fill="#f97316" stroke="#111827" stroke-width="3"/>
+          <circle cx="124" cy="40" r="5" fill="#ffffff"/>
+
+          <ellipse cx="90" cy="64" rx="38" ry="34" fill="#f97316" stroke="#111827" stroke-width="3"/>
+          <!-- White Cheeks & Muzzle -->
+          <path d="M54 68 C54 88, 72 96, 90 96 C108 96, 126 88, 126 68 C114 70, 102 68, 90 66 C78 68, 66 70, 54 68 Z" fill="#ffffff"/>
+
+          <!-- Sharp Black Tiger Stripes -->
+          <polygon points="82,31 98,31 90,46" fill="#111827"/>
+          <polygon points="56,52 70,56 56,62" fill="#111827"/>
+          <polygon points="124,52 110,56 124,62" fill="#111827"/>
+
+          <!-- Eyes -->
+          ${isDefeated ? `
+            <text x="68" y="62" font-size="16" font-weight="900" fill="#111827">X</text>
+            <text x="102" y="62" font-size="16" font-weight="900" fill="#111827">X</text>
+          ` : `
+            <ellipse cx="75" cy="58" rx="7" ry="8" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+            <ellipse cx="105" cy="58" rx="7" ry="8" fill="#ffffff" stroke="#111827" stroke-width="2"/>
+            <circle cx="76" cy="58" r="3.5" fill="#111827"/>
+            <circle cx="104" cy="58" r="3.5" fill="#111827"/>
+            ${isFurious ? `
+              <path d="M64 46 L84 53" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
+              <path d="M116 46 L96 53" stroke="#111827" stroke-width="4" stroke-linecap="round"/>
+            ` : ''}
+          `}
+
+          ${(isRattled || isFurious) ? `<text x="125" y="42" font-size="16">${isFurious ? '🔥' : '💦'}</text>` : ''}
+
+          <!-- Pink Tiger Nose -->
+          <polygon points="83,68 97,68 90,76" fill="#ec4899" stroke="#111827" stroke-width="2"/>
+
+          <!-- Expressive Mouth -->
+          ${isDefeated ? `
+            <path d="M76 86 Q90 78 104 86" fill="none" stroke="#111827" stroke-width="3" stroke-linecap="round"/>
+          ` : `
+            <path d="M72 79 Q90 96 108 79 Z" fill="#991b1b" stroke="#111827" stroke-width="2.5"/>
+            <polygon points="77,80 82,80 79.5,86" fill="#ffffff"/>
+            <polygon points="98,80 103,80 100.5,86" fill="#ffffff"/>
+          `}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       3. ITEM ILLUSTRATIONS (INLINE SVG FOR ALL CATEGORIES)
+    ========================================================================= */
+    function getItemSVG(category) {
+      const map = {
+        'ID Cards': `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="10" y="10" width="100" height="60" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="3"/><rect x="10" y="10" width="100" height="16" rx="6" fill="#2563eb"/><circle cx="32" cy="46" r="10" fill="#93c5fd"/><rect x="50" y="36" width="46" height="6" rx="3" fill="#64748b"/><rect x="50" y="48" width="32" height="5" rx="2.5" fill="#94a3b8"/></svg>`,
+        'Bottles': `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="44" y="18" width="32" height="54" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="3"/><rect x="50" y="8" width="20" height="10" rx="3" fill="#f97316"/><path d="M52 38 L68 38" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/></svg>`,
+        'Earphones': `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="30" y="16" width="60" height="48" rx="16" fill="#f8fafc" stroke="#475569" stroke-width="3"/><line x1="30" y1="34" x2="90" y2="34" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="46" r="3.5" fill="#22c55e"/></svg>`,
+        'Keys': `<svg viewBox="0 0 120 80" class="w-24 h-16"><circle cx="38" cy="40" r="14" fill="none" stroke="#eab308" stroke-width="5"/><path d="M52 40 L94 40 L94 50 M82 40 L82 48" stroke="#eab308" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="54" r="7" fill="#ef4444"/></svg>`,
+        'Electronics': `<svg viewBox="0 0 120 80" class="w-24 h-16"><rect x="28" y="12" width="64" height="56" rx="8" fill="#334155" stroke="#0f172a" stroke-width="3"/><rect x="36" y="20" width="48" height="16" rx="3" fill="#a7f3d0"/><circle cx="44" cy="48" r="4" fill="#94a3b8"/><circle cx="60" cy="48" r="4" fill="#94a3b8"/><circle cx="76" cy="48" r="4" fill="#f97316"/></svg>`,
+        'Apparel': `<svg viewBox="0 0 120 80" class="w-24 h-16"><path d="M40 16 L80 16 L96 34 L84 44 L78 36 L78 68 L42 68 L42 36 L36 44 L24 34 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3" stroke-linejoin="round"/><text x="60" y="48" text-anchor="middle" font-size="11" font-weight="900" fill="#ffffff">CS</text></svg>`
+      };
+      return map[category] || map['Electronics'];
+    }
+
+    /* =========================================================================
+       4. APPLICATION STATE & PRE-POPULATED ITEMS
+    ========================================================================= */
+    const state = {
+      currentView: 'browse',
+      era: 'now',
+      mood: 'happy',
+      hasCEO: false,
+      ceoVisible: true,
+      wins: 0,
+      losses: 0,
+      runawayEscapes: 0,
+      claimingItemId: null,
+      items: [
+        { id: 1, type: 'FOUND', title: 'Student ID Card (CS Dept)', category: 'ID Cards', place: 'Central Library 2nd Floor', date: 'Today, 10:15 AM', desc: 'Blue lanyard with a slightly bent corners student ID card found near the quiet study pods.', proofPrompt: 'What is the last 3 digits of the roll number or sticker on the back?', claimedBy: null },
+        { id: 2, type: 'FOUND', title: 'Matte Black Hydro Flask 32oz', category: 'Bottles', place: 'Main Canteen Table 7', date: 'Today, 9:40 AM', desc: 'Matte black insulated water bottle with a small dent near the base and a coding sticker.', proofPrompt: 'Describe the coding sticker on the bottle.', claimedBy: null },
+        { id: 3, type: 'LOST', title: 'AirPods Pro (Gen 2)', category: 'Earphones', place: 'Lecture Hall 3', date: 'Yesterday, 4:30 PM', desc: 'White charging case inside a dark green silicone cover with a silver carabiner clip.', proofPrompt: 'What custom engraving or Bluetooth name appears when opened?', claimedBy: null },
+        { id: 4, type: 'FOUND', title: 'Hostel Block-B Room Keys', category: 'Keys', place: 'Sports Complex Bleachers', date: 'Yesterday, 6:10 PM', desc: 'Set of 2 brass keys attached to a red Mario mushroom rubber keychain.', proofPrompt: 'Which room number tag is scratched onto the larger key?', claimedBy: null },
+        { id: 5, type: 'FOUND', title: 'Casio FX-991EX Calculator', category: 'Electronics', place: 'Exam Hall B', date: '2 days ago', desc: 'Black scientific calculator with slide-on hard cover and initials written inside.', proofPrompt: 'What initials are written inside the slide-on cover?', claimedBy: null },
+        { id: 6, type: 'LOST', title: 'Navy CS Dept Hoodie (Size L)', category: 'Apparel', place: 'Innovation Lab', date: '2 days ago', desc: 'Dark navy pullover hoodie with white drawstring and subtle paint spot on left cuff.', proofPrompt: 'What text is printed on the back of the hoodie?', claimedBy: null },
+        { id: 7, type: 'FOUND', title: '67W USB-C MacBook Charger', category: 'Electronics', place: 'Cafeteria Charging Bar', date: '3 days ago', desc: 'White power brick with a braided USB-C cable tied with a neon green velcro strap.', proofPrompt: 'Is there a specific mark or tape color near the USB-C plug?', claimedBy: null },
+        { id: 8, type: 'FOUND', title: 'Ray-Ban Hard Glasses Case', category: 'Apparel', place: 'Campus Bus Stop #2', date: '3 days ago', desc: 'Black pebbled leather snap case containing prescription glasses and a microfiber cloth.', proofPrompt: 'What color is the microfiber cloth inside the case?', claimedBy: null }
+      ]
+    };
+
+    // Load persistent W/L & CEO reward from localStorage
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem('campusFind_progress') || '{}');
+        state.wins = Number(saved.wins) || 0;
+        state.losses = Number(saved.losses) || 0;
+        state.hasCEO = Boolean(saved.hasCEO);
+      } catch (e) { /* ignore storage restrictions */ }
+      updateRecordUI();
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('campusFind_progress', JSON.stringify({
+          wins: state.wins,
+          losses: state.losses,
+          hasCEO: state.hasCEO
+        }));
+      } catch (e) { /* ignore */ }
+      updateRecordUI();
+    }
+
+    function updateRecordUI() {
+      const text = `${state.wins}W - ${state.losses}L`;
+      document.getElementById('navWLBadge').textContent = `${state.wins}W-${state.losses}L`;
+      document.getElementById('arenaRecordText').textContent = text;
+      const badge = document.getElementById('eotmHeaderBadge');
+      if (state.hasCEO) {
+        badge.classList.remove('hidden');
+        badge.classList.add('inline-flex');
+        document.getElementById('ceoToggleState').textContent = state.ceoVisible ? 'ON' : 'OFF';
+      }
+      renderMainMascot();
+    }
+
+    function toggleCEOOutfit() {
+      if (!state.hasCEO) return;
+      state.ceoVisible = !state.ceoVisible;
+      updateRecordUI();
+      mascotSpeak('click', true, state.ceoVisible ? "Golden CEO Crown equipped! Bow to the Lost & Found King! 👑" : "Going undercover without the crown. Still iconic.");
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & TOASTS
+    ========================================================================= */
+    function switchView(viewName) {
+      state.currentView = viewName;
+      ['browse', 'report', 'feedback', 'interview'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+      });
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === viewName;
+        btn.classList.toggle('ring-2', active);
+        btn.classList.toggle('ring-orange-400', active);
+      });
+      if (viewName === 'feedback') {
+        syncMoodWithFeedbackAverage(true);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.nav));
+    });
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._t);
+      box._t = setTimeout(() => box.classList.add('hidden'), 3500);
+    }
+
+    /* =========================================================================
+       6. BROWSE, SEARCH & CLAIM FLOW
+    ========================================================================= */
+    function renderItems() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const typeF = document.getElementById('typeFilter').value;
+      const catF = document.getElementById('categoryFilter').value;
+
+      const filtered = state.items.filter(item => {
+        const status = item.claimedBy ? 'CLAIMED' : item.type;
+        if (typeF !== 'all' && status !== typeF) return false;
+        if (catF !== 'all' && item.category !== catF) return false;
+        if (q && !(`${item.title} ${item.place} ${item.desc} ${item.category}`.toLowerCase().includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('resultsCount').textContent = `Showing ${filtered.length} of ${state.items.length} items`;
+      const grid = document.getElementById('itemsGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full surface-card rounded-2xl p-10 text-center bg-white border border-slate-200"><p class="text-lg font-bold">No matching items found.</p><p class="text-sm text-slate-500 mt-1">Try another search or report it so campus can help!</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(item => {
+        const isClaimed = Boolean(item.claimedBy);
+        const pillClass = isClaimed
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : (item.type === 'LOST' ? 'bg-rose-100 text-rose-800 border-rose-300' : 'bg-amber-100 text-amber-800 border-amber-300');
+        const pillText = isClaimed ? 'CLAIMED ✓' : item.type;
+
+        return `
+          <article class="surface-card rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col overflow-hidden">
+            <div class="item-image h-32 bg-gradient-to-br from-slate-50 to-orange-50/50 flex items-center justify-center relative border-b border-slate-100 cursor-pointer">
+              ${getItemSVG(item.category)}
+              <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[11px] font-black border ${pillClass}">${pillText}</span>
+              <span class="absolute top-3 right-3 px-2 py-0.5 rounded-lg bg-white/90 text-slate-700 text-[10px] font-bold border border-slate-200">${item.category}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
+              <div class="space-y-1.5">
+                <h3 class="font-extrabold text-base leading-snug">${item.title}</h3>
+                <p class="text-xs font-semibold text-orange-600">📍 ${item.place} • ${item.date}</p>
+                <p class="text-xs text-slate-600 leading-relaxed">${item.desc}</p>
+              </div>
+              ${isClaimed ? `
+                <div class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">
+                  Verified Claimed by ${item.claimedBy}
+                </div>
+              ` : `
+                <button onclick="openClaimModal(${item.id})"
+                  class="primary-cta glossy-btn w-full py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white text-xs font-extrabold shadow-sm transition">
+                  ${item.type === 'LOST' ? '🙌 I Found This!' : '✋ Claim Item'}
+                </button>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderItems);
+    document.getElementById('typeFilter').addEventListener('change', renderItems);
+    document.getElementById('categoryFilter').addEventListener('change', renderItems);
+
+    // Claim Modal Logic
+    function openClaimModal(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      state.claimingItemId = id;
+      document.getElementById('claimItemTitle').textContent = item.title;
+      document.getElementById('claimItemSummary').textContent = `${item.type} at ${item.place} (${item.date}) — ${item.desc}`;
+      document.getElementById('claimPromptLabel').textContent = `Prove Ownership: ${item.proofPrompt}`;
+      document.getElementById('claimForm').reset();
+      document.getElementById('claimError').classList.add('hidden');
+      const modal = document.getElementById('claimModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeClaimModal() {
+      const modal = document.getElementById('claimModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('claimForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = document.getElementById('claimName').value.trim();
+      const proof = document.getElementById('claimProof').value.trim();
+      const err = document.getElementById('claimError');
+      if (proof.length < 8) {
+        err.textContent = 'Please provide a more specific ownership detail (at least 8 characters).';
+        err.classList.remove('hidden');
+        return;
+      }
+      const item = state.items.find(i => i.id === state.claimingItemId);
+      if (item) {
+        item.claimedBy = name;
+        renderItems();
+        closeClaimModal();
+        showToast(`✅ Ownership verified! "${item.title}" has been claimed by ${name}.`);
+        mascotSpeak('claim', true);
+      }
+    });
+
+    /* =========================================================================
+       7. REPORT FORM & THE RUNAWAY BUTTON (DROP 1 & DROP 2)
+    ========================================================================= */
+    const runawayBtn = document.getElementById('runawaySubmitBtn');
+    const runawayZone = document.getElementById('runawayZone');
+    const runawayCounter = document.getElementById('runawayCounter');
+
+    runawayBtn.addEventListener('mouseenter', () => {
+      if (state.runawayEscapes < 3) {
+        state.runawayEscapes++;
+        runawayCounter.textContent = `Escapes: ${state.runawayEscapes} / 3`;
+        const maxX = Math.max(10, runawayZone.clientWidth - runawayBtn.offsetWidth - 16);
+        const maxY = Math.max(10, runawayZone.clientHeight - runawayBtn.offsetHeight - 16);
+        runawayBtn.style.left = `${Math.floor(Math.random() * maxX)}px`;
+        runawayBtn.style.top = `${Math.floor(Math.random() * maxY)}px`;
+
+        setMascotMood('annoyed');
+        mascotSpeak('runaway', true);
+
+        if (state.runawayEscapes === 3) {
+          setTimeout(() => {
+            runawayBtn.textContent = 'Fine. You win. Submit Report';
+            runawayBtn.classList.add('bg-emerald-600');
+          }, 260);
+        }
+      }
+    });
+
+    document.getElementById('reportForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newItem = {
+        id: Date.now(),
+        type: document.getElementById('repType').value,
+        category: document.getElementById('repCategory').value,
+        title: document.getElementById('repTitle').value.trim(),
+        place: document.getElementById('repPlace').value.trim(),
+        date: 'Just now',
+        desc: document.getElementById('repDesc').value.trim(),
+        proofPrompt: document.getElementById('repProofPrompt').value.trim() || 'Describe a unique mark or detail.',
+        claimedBy: null
+      };
+      state.items.unshift(newItem);
+      e.target.reset();
+      state.runawayEscapes = 0;
+      runawayCounter.textContent = 'Escapes: 0 / 3';
+      runawayBtn.textContent = 'Submit Report';
+      runawayBtn.classList.remove('bg-emerald-600');
+      runawayBtn.style.left = '24px';
+      runawayBtn.style.top = '44px';
+
+      renderItems();
+      switchView('browse');
+      setMascotMood('happy');
+      showToast(`🎉 Reported "${newItem.title}" to CampusFind!`);
+      mascotSpeak('click', true);
+    });
+
+    /* =========================================================================
+       8. DROP 1 & 2: MR. CHEETOS COMMENTATOR + 3D MOOD SWINGS
+    ========================================================================= */
+    const mainMascot3D = document.getElementById('mainMascot3D');
+    const speechBubble = document.getElementById('speechBubble');
+    const speechText = document.getElementById('speechText');
+    const moodPill = document.getElementById('moodPill');
+
+    let lastCommentTime = 0;
+    let bubbleFadeTimer = null;
+    let idleTimer = null;
+    const lastLineByAction = {};
+
+    const commentaryPools = {
+      click: {
+        happy: [
+          "Clicky-click! Smooth moves, campus legend.",
+          "Look at you navigating like a pro!",
+          "Ooh, bold click! Dangerously cheesy choice."
+        ],
+        bored: [
+          "Oh, you finally remembered the mouse works.",
+          "Clicking things now? Groundbreaking.",
+          "Wake me up when something exciting happens."
+        ],
+        missed: [
+          "You clicked! That means you're staying with me, right?!",
+          "Every click warms my cheesy little heart!",
+          "Don't ever leave me for another tab again!"
+        ],
+        annoyed: [
+          "Stop poking everything so aggressively!",
+          "Yeah, yeah, click away. See if I care.",
+          "My patience is thinner than a stale chip right now."
+        ],
+        neutral: [
+          "A solid, respectable click. 3.8 out of 5.",
+          "Clicking buttons. Very standard campus behavior.",
+          "Not bad, not mind-blowing. Perfectly average."
+        ],
+        sad: [
+          "Oh, you clicked… I guess someone still uses this site. *sniff*",
+          "Even my clicks feel under 3 stars today…",
+          "Maybe Mr. Tigo was right about me…"
+        ]
+      },
+      input: {
+        happy: [
+          "Searching for your dignity too?",
+          "Type faster! My cheetah paws could type 120 WPM.",
+          "Ooh, detective mode activated! Let's find it!"
+        ],
+        bored: [
+          "Typing… riveting stuff. Truly edge-of-my-seat.",
+          "Searching for your lost motivation?",
+          "Let me guess: you lost your AirPods again."
+        ],
+        missed: [
+          "You're typing to me! I feel so seen!",
+          "Tell me everything you lost while you were gone!",
+          "I missed the sound of your keyboard!"
+        ],
+        annoyed: [
+          "Type carefully, I'm not proofreading for you.",
+          "Searching for a button that won't run away?",
+          "Hope you find whatever you lost faster than you caught that button."
+        ],
+        neutral: [
+          "Typing away. Fair enough.",
+          "Let's see if your search beats a 3.8 rating.",
+          "Hm. Acceptable typing speed."
+        ],
+        sad: [
+          "Are you typing a 1-star review about me? *sigh*",
+          "Go ahead, search for a better mascot…",
+          "I'll still try to find your stuff, even if nobody rates me 5 stars…"
+        ]
+      },
+      input: {
+        happy: [
+          "Searching for your dignity too?",
+          "Type faster! My cheetah paws could type 120 WPM.",
+          "Ooh, detective mode activated! Let's find it!"
+        ],
+        bored: [
+          "Typing… riveting stuff. Truly edge-of-my-seat.",
+          "Searching for your lost motivation?",
+          "Let me guess: you lost your AirPods again."
+        ],
+        missed: [
+          "You're typing to me! I feel so seen!",
+          "Tell me everything you lost while you were gone!",
+          "I missed the sound of your keyboard!"
+        ],
+        annoyed: [
+          "Type carefully, I'm not proofreading for you.",
+          "Searching for a button that won't run away?",
+          "Hope you find whatever you lost faster than you caught that button."
+        ]
+      },
+      hover: {
+        happy: [
+          "Ooh, inspect that closely! Sharp eyes!",
+          "Wait—is that yours or are you just window-shopping?",
+          "Premium campus loot right there!"
+        ],
+        bored: [
+          "Staring at pictures won't magically teleport your bottle back.",
+          "Yep. That's definitely an object.",
+          "Hovering around like a lost freshman."
+        ],
+        missed: [
+          "Look! I kept all these items safe while you were away!",
+          "Hover over ME instead! I'm in 3D!",
+          "Glad you're back checking out the goods!"
+        ],
+        annoyed: [
+          "Look with your eyes, not your cursor.",
+          "Checking out the item or plotting to chase my button again?",
+          "Touch it, don't touch it, make up your mind."
+        ]
+      },
+      scroll: {
+        happy: [
+          "You hit rock bottom! Just like my snack stash.",
+          "Bottom of the page! Nothing down here except pure vibes.",
+          "Whoa, deep diver! You scrolled all the way down!"
+        ],
+        bored: [
+          "Congrats, you reached the bottom. Now what?",
+          "There's no secret treasure down here, chief.",
+          "Still scrolling? Fascinating."
+        ],
+        missed: [
+          "Even at the bottom of the page, I'll follow you!",
+          "You scrolled all the way down just to hang out longer!",
+          "Don't scroll away from me!"
+        ],
+        annoyed: [
+          "Great, now we're both at the bottom.",
+          "Nothing else down here. Happy now?",
+          "Scroll back up before I get motion sickness."
+        ]
+      },
+      copy: {
+        happy: [
+          "Ctrl+C! Borrowing that text like a true scholar!",
+          "Copied! Don't forget to cite Mr. Cheetos in APA format.",
+          "Yoink! Straight to the clipboard!"
+        ],
+        bored: [
+          "Copy-pasting? Classic student move.",
+          "Ooh, clipboard action. Thrilling.",
+          "Sure, copy it. I wasn't using those pixels."
+        ],
+        missed: [
+          "Taking a piece of us with you? Aww!",
+          "Copy my name too so you never forget me!",
+          "Clipboard secured! Just stay in this tab!"
+        ],
+        annoyed: [
+          "Hey! Put that text back when you're done!",
+          "Stealing words now? Unbelievable.",
+          "Copy all you want, you can't copy my cool."
+        ]
+      },
+      dblclick: {
+        happy: [
+          "Double-click! Twice the enthusiasm!",
+          "Whoa, easy on the mouse button, speedster!",
+          "Double tap! Cheetah-approved reflexes!"
+        ],
+        bored: [
+          "Double-clicking won't make it load faster.",
+          "Twice the clicks, half the patience.",
+          "You okay? Your finger twitching?"
+        ],
+        missed: [
+          "Double-click means double the love!",
+          "Excited to be back, huh?!",
+          "Tap tap! I'm right here!"
+        ],
+        annoyed: [
+          "Once wasn't enough for you?!",
+          "Stop double-clicking, my ears are ringing!",
+          "Chill with the double-taps!"
+        ]
+      },
+      runaway: {
+        annoyed: [
+          "Too slow! You'll never catch this button!",
+          "Haha! Commitment issues, baby! Try again!",
+          "Missed me! Cheetah reflexes > your cursor!"
+        ]
+      },
+      claim: {
+        happy: [
+          "BOOM! Reunited and it feels so cheesy!",
+          "Another campus mystery solved by Mr. Cheetos!",
+          "Verified! Try not to lose it before lunch!"
+        ]
+      }
+    };
+
+    const eraPrefixes = {
+      '1999': ["Hold on, this is loading on dial-up… ", "Insert Floppy Disk #2! ", "BRB, mom picked up the phone— "],
+      '2010': ["*Pokes you on Facebook* ", "Check out this glossy Web 2.0 swag! ", "Synced to my iPod Touch! "],
+      '2077': ["[NEURAL-LINK ACTIVE] ", "Scanning cyber-grid… ", "Hologram Cheetos online: "]
+    };
+
+    function renderMainMascot() {
+      mainMascot3D.innerHTML = renderMrCheetosSVG(state.mood, state.hasCEO && state.ceoVisible);
+    }
+
+    function setMascotMood(newMood) {
+      if (state.mood === newMood) return;
+      state.mood = newMood;
+      const labels = {
+        happy: 'HAPPY',
+        neutral: 'NEUTRAL',
+        sad: 'SAD',
+        bored: 'BORED',
+        missed: 'MISSED YOU',
+        annoyed: 'ANNOYED',
+        scared: 'SCARED!!'
+      };
+      moodPill.textContent = labels[newMood] || newMood.toUpperCase();
+
+      mainMascot3D.classList.remove('anim-mood-happy', 'anim-mood-neutral', 'anim-mood-sad', 'anim-mood-bored', 'anim-mood-missed', 'anim-mood-annoyed');
+      void mainMascot3D.offsetWidth; // force reflow
+      mainMascot3D.classList.add(`anim-mood-${newMood === 'scared' ? 'annoyed' : newMood}`);
+      renderMainMascot();
+    }
+
+    function mascotSpeak(action, bypassRateLimit = false, customText = null) {
+      const now = Date.now();
+      if (!bypassRateLimit && now - lastCommentTime < 2000) return;
+      lastCommentTime = now;
+
+      let line = customText;
+      if (!line) {
+        const actionPool = commentaryPools[action] || commentaryPools.click;
+        const moodLines = actionPool[state.mood] || actionPool.happy || Object.values(actionPool)[0];
+        let candidates = moodLines.filter(l => l !== lastLineByAction[action]);
+        if (!candidates.length) candidates = moodLines;
+        line = candidates[Math.floor(Math.random() * candidates.length)];
+        lastLineByAction[action] = line;
+
+        if (state.era !== 'now' && Math.random() < 0.55) {
+          const prefs = eraPrefixes[state.era];
+          line = prefs[Math.floor(Math.random() * prefs.length)] + line;
+        }
+      }
+
+      speechText.textContent = line;
+      speechBubble.classList.remove('hidden-bubble');
+      clearTimeout(bubbleFadeTimer);
+      bubbleFadeTimer = setTimeout(() => {
+        speechBubble.classList.add('hidden-bubble');
+      }, 3000);
+    }
+
+    // Idle timer (15s -> BORED)
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      if (state.mood === 'bored') setMascotMood('happy');
+      idleTimer = setTimeout(() => {
+        setMascotMood('bored');
+        mascotSpeak('click', true, "Hello?? Earth to student! I'm literally in 3D over here, entertain me!");
+      }, 15000);
+    }
+
+    ['mousemove', 'keydown', 'scroll', 'click'].forEach(evt => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+
+    // Tab switch (visibilitychange -> MISSED YOU)
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        setMascotMood('missed');
+        mascotSpeak('click', true, "YOU CAME BACK!! I thought you left me for TigoFind Corp! 💖");
+        resetIdleTimer();
+      }
+    });
+
+    // 3D Mouse-tracking tilt on Mr. Cheetos
+    document.addEventListener('mousemove', e => {
+      const rect = mainMascot3D.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 260));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 260));
+      mainMascot3D.style.transform = `rotateY(${dx * 22}deg) rotateX(${-dy * 16}deg)`;
+    });
+
+    // Drop 1 Event Listeners
+    document.addEventListener('click', e => {
+      if (e.target.closest('button, a')) mascotSpeak('click');
+    });
+
+    document.addEventListener('input', e => {
+      if (e.target.matches('input, textarea')) mascotSpeak('input');
+    });
+
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest('.item-image, .reviewer-avatar')) mascotSpeak('hover');
+    });
+
+    document.addEventListener('copy', () => mascotSpeak('copy'));
+    document.addEventListener('dblclick', () => mascotSpeak('dblclick'));
+    window.addEventListener('resize', () => mascotSpeak('click'));
+    let scrollBottomFired = false;
+    window.addEventListener('scroll', () => {
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 40;
+      if (nearBottom && !scrollBottomFired) {
+        scrollBottomFired = true;
+        mascotSpeak('scroll');
+      } else if (!nearBottom) {
+        scrollBottomFired = false;
+      }
+    }, { passive: true });
+
+    mainMascot3D.addEventListener('click', () => {
+      setMascotMood('happy');
+      mascotSpeak('click', true, state.hasCEO
+        ? "That's CEO Mr. Cheetos to you! Employee of the Month, baby! 🏆"
+        : "Dangerously cheesy, dangerously good at finding lost ID cards!");
+    });
+
+    /* =========================================================================
+       9. DROP 4: THE TIME MACHINE (1999, 2010, 2077, NOW)
+    ========================================================================= */
+    const eraReactions = {
+      '1999': "Whoa! Hold on, this is loading on dial-up… Welcome to 1999, pixel-style!",
+      '2010': "Ooh, shiny! Look at these glossy Web 2.0 gradients! Poke me on Facebook!",
+      '2077': "SYSTEM ONLINE. Hologram Mr. Cheetos reporting from Neo-Campus 2077!",
+      'now': "Back to the present! Clean, modern, and 100% dial-up free."
+    };
+
+    document.querySelectorAll('.era-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const era = btn.dataset.era;
+        state.era = era;
+        document.body.classList.remove('era-now', 'era-1999', 'era-2010', 'era-2077');
+        document.body.classList.add(`era-${era}`);
+
+        document.querySelectorAll('.era-btn').forEach(b => {
+          const active = b.dataset.era === era;
+          b.classList.toggle('bg-orange-500', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('text-slate-700', !active);
+        });
+
+        mascotSpeak('click', true, eraReactions[era]);
+      });
+    });
+
+    /* =========================================================================
+       10. DROP 3: HIRE OR FIRE — INTERVIEW SHOWDOWN (MR. CHEETOS VS. MR. TIGO)
+    ========================================================================= */
+    const interviewQuestions = [
+      {
+        question: "Why should TigoFind Corp hire YOU over a broken campus toaster?",
+        hardQuestion: "Be honest: a rusty toaster has more uptime than CampusFind. Why hire you?",
+        replies: [
+          { text: "Because a toaster can't spot a lost AirPod case from 50 yards—I can!", type: 'witty', damage: 25, reaction: "Mr. Tigo growls: 'Tch… cocky cheetah!'" },
+          { text: "I have strong organizational skills and love helping students.", type: 'safe', damage: 10, reaction: "Mr. Tigo yawns: 'Boring, but acceptable.'" },
+          { text: "Actually, I'm pretty good at burning toast too!", type: 'cringe', damage: 20, reaction: "Mr. Tigo laughs: 'NEXT! Security, escort this snack out!'" }
+        ]
+      },
+      {
+        question: "Where do you see yourself in 5 minutes?",
+        hardQuestion: "You have 5 minutes before I shred your resume. Where do you see yourself?",
+        replies: [
+          { text: "Sitting in YOUR chair, redesigning your ugly blue jersey.", type: 'witty', damage: 25, reaction: "Mr. Tigo gasps: 'How DARE you insult my varsity T!'" },
+          { text: "Wrapping up a very productive interview with TigoFind.", type: 'safe', damage: 10, reaction: "Mr. Tigo nods slowly: 'Playing it safe, huh?'" },
+          { text: "Probably lost in the hallway looking for the exit.", type: 'cringe', damage: 20, reaction: "Mr. Tigo facepalms: 'You work in Lost & Found and YOU get lost?!'" }
+        ]
+      },
+      {
+        question: "A student claims a Hydro Flask is theirs, but gives zero proof. Your move?",
+        hardQuestion: "Some random dude demands a $50 Hydro Flask with no proof. What do you do, genius?",
+        replies: [
+          { text: "Ask them to describe the secret dent—no proof, no hydration!", type: 'witty', damage: 25, reaction: "Mr. Tigo sweats: 'Ugh, actual security protocols?!'" },
+          { text: "Politely ask for their student ID and verify the details.", type: 'safe', damage: 10, reaction: "Mr. Tigo mutters: 'Standard textbook answer.'" },
+          { text: "Just hand it over! Sharing is caring, right?", type: 'cringe', damage: 20, reaction: "Mr. Tigo roars: 'You just gave away the Dean's bottle!'" }
+        ]
+      },
+      {
+        question: "What's your biggest weakness as a Lost & Found mascot?",
+        hardQuestion: "List your biggest flaw before I list all twelve of them myself.",
+        replies: [
+          { text: "I return items so fast, students don't get an excuse to skip class.", type: 'witty', damage: 25, reaction: "Mr. Tigo twitches: 'Stop flexing in my office!'" },
+          { text: "Sometimes I spend too much time double-checking item descriptions.", type: 'safe', damage: 10, reaction: "Mr. Tigo sighs: 'Classic interview cliché.'" },
+          { text: "I keep losing my own sunglasses on my forehead.", type: 'cringe', damage: 20, reaction: "Mr. Tigo cackles: 'Your sunglasses are literally ON your face!'" }
+        ]
+      },
+      {
+        question: "Why did 42 students lose their ID cards in the library this week?",
+        hardQuestion: "42 missing ID cards in one week! Explain yourself!",
+        replies: [
+          { text: "Because they were too busy admiring CampusFind's UI to look down!", type: 'witty', damage: 25, reaction: "Mr. Tigo slams the desk: 'Don't plug your rival app here!'" },
+          { text: "Midterm season is stressful, so we added a quick-report form.", type: 'safe', damage: 10, reaction: "Mr. Tigo grunts: 'Fair enough, midterms are brutal.'" },
+          { text: "Maybe I accidentally ate them? They looked like orange crackers.", type: 'cringe', damage: 20, reaction: "Mr. Tigo stares in horror: 'You ATE student IDs?!'" }
+        ]
+      },
+      {
+        question: "How do you handle a runaway Submit button on your own website?",
+        hardQuestion: "Your own Submit button runs away from users! Call that UX?!",
+        replies: [
+          { text: "It's a free cardio workout—and keyboard users bypass it like pros!", type: 'witty', damage: 25, reaction: "Mr. Tigo blinks: 'Wait… accessible AND funny?!'" },
+          { text: "After 3 tries it stops running and submits cleanly.", type: 'safe', damage: 10, reaction: "Mr. Tigo shrugs: 'At least it eventually works.'" },
+          { text: "I don't know, I can't catch it either!", type: 'cringe', damage: 20, reaction: "Mr. Tigo laughs: 'Defeated by your own CSS!'" }
+        ]
+      },
+      {
+        question: "What makes CampusFind better than TigoFind Corp?",
+        hardQuestion: "Tell me ONE thing your little site does better than my empire!",
+        replies: [
+          { text: "We have a Time Machine AND a mascot who doesn't scream in interviews.", type: 'witty', damage: 25, reaction: "Mr. Tigo fumes: 'I DO NOT SCREAM!! …okay maybe a little.'" },
+          { text: "Our search filters and ownership claim modal are super clean.", type: 'safe', damage: 10, reaction: "Mr. Tigo scoffs: 'Clean UI won't save you!'" },
+          { text: "Honestly, your blue jersey is pretty cool, maybe you ARE better.", type: 'cringe', damage: 20, reaction: "Mr. Tigo grins: 'Ha! Even YOU admit TigoFind rules!'" }
+        ]
+      },
+      {
+        question: "Final pitch: why should I sign your offer letter right now?",
+        hardQuestion: "Last chance, Cheetos. Convince me not to hit the reject button.",
+        replies: [
+          { text: "Hire me now, or I'll find the dignity you lost in Round 1!", type: 'witty', damage: 25, reaction: "Mr. Tigo drops his pen: 'O-okay, that actually stung!'" },
+          { text: "I'm reliable, fast, and dedicated to every student on campus.", type: 'safe', damage: 10, reaction: "Mr. Tigo taps his chin: 'Solid closing statement.'" },
+          { text: "Please? I really need the free cafeteria coupons.", type: 'cringe', damage: 20, reaction: "Mr. Tigo shakes his head: 'Begging? Not a good look!'" }
+        ]
+      }
+    ];
+
+    const battle = {
+      active: false,
+      difficulty: 'normal',
+      confidence: 100,
+      patience: 100,
+      round: 0,
+      wittyStreak: 0,
+      superCharge: 0,
+      questions: [],
+      timerInterval: null,
+      typewriterInterval: null,
+      timeLeft: 10,
+      maxTime: 10
+    };
+
+    // Difficulty selector
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        battle.difficulty = btn.dataset.diff;
+        document.querySelectorAll('.diff-btn').forEach(b => {
+          const active = b.dataset.diff === battle.difficulty;
+          b.classList.toggle('bg-blue-600', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('shadow', active);
+          b.classList.toggle('text-slate-700', !active);
+        });
+      });
+    });
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateBattleVisuals() {
+      document.getElementById('confidenceVal').textContent = `${battle.confidence} / 100`;
+      document.getElementById('confidenceBar').style.width = `${battle.confidence}%`;
+      document.getElementById('patienceVal').textContent = `${battle.patience} / 100`;
+      document.getElementById('patienceBar').style.width = `${battle.patience}%`;
+
+      // Mr. Cheetos mood by confidence
+      let cMood = 'happy', cLabel = 'CONFIDENT';
+      if (battle.confidence <= 30) { cMood = 'panicking'; cLabel = 'PANICKING!'; }
+      else if (battle.confidence <= 60) { cMood = 'nervous'; cLabel = 'NERVOUS'; }
+      document.getElementById('battleCheetosWrap').innerHTML = renderMrCheetosSVG(cMood, state.hasCEO && state.ceoVisible);
+      document.getElementById('battleCheetosMood').textContent = cLabel;
+
+      // Mr. Tigo mood by patience
+      let tState = 'smug', tLabel = 'SMUG INTERVIEWER';
+      if (battle.patience <= 0) { tState = 'defeated'; tLabel = 'DEFEATED!'; }
+      else if (battle.patience <= 35) { tState = 'furious'; tLabel = 'FURIOUS!'; }
+      else if (battle.patience <= 70) { tState = 'rattled'; tLabel = 'RATTLED'; }
+      document.getElementById('battleTigoWrap').innerHTML = renderMrTigoSVG(tState);
+      document.getElementById('battleTigoMood').textContent = tLabel;
+
+      // Combo & Super Move HUD
+      document.getElementById('comboBadge').textContent = `🔥 WITTY STREAK: ${battle.wittyStreak}/3`;
+      const superBtn = document.getElementById('superMoveBtn');
+      const ready = battle.superCharge >= 2 && battle.active;
+      superBtn.disabled = !ready;
+      superBtn.textContent = ready ? '⚡ USE COUNTER-QUESTION!' : `⚡ Counter-Question (${battle.superCharge}/2)`;
+      superBtn.className = ready
+        ? 'px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white border border-fuchsia-300 text-xs font-black shadow-lg cursor-pointer animate-pulse'
+        : 'px-3.5 py-1.5 rounded-lg bg-purple-600/40 text-purple-200 border border-purple-400/40 text-xs font-black cursor-not-allowed';
+    }
+
+    function triggerMeterHit(boxId, slotId, text, colorClass) {
+      const box = document.getElementById(boxId);
+      box.classList.remove('meter-hit');
+      void box.offsetWidth;
+      box.classList.add('meter-hit');
+
+      const slot = document.getElementById(slotId);
+      const pop = document.createElement('div');
+      pop.className = `damage-popup text-sm font-black ${colorClass}`;
+      pop.textContent = text;
+      slot.appendChild(pop);
+      setTimeout(() => pop.remove(), 1200);
+    }
+
+    function startInterview() {
+      clearInterval(battle.timerInterval);
+      clearInterval(battle.typewriterInterval);
+      battle.active = true;
+      battle.confidence = 100;
+      battle.patience = 100;
+      battle.round = 0;
+      battle.wittyStreak = 0;
+      battle.superCharge = 0;
+      battle.maxTime = battle.difficulty === 'easy' ? 14 : (battle.difficulty === 'hard' ? 7 : 10);
+      battle.questions = shuffleArray(interviewQuestions);
+
+      document.getElementById('battleEndScreen').classList.add('hidden');
+      document.getElementById('battleActivePanel').classList.remove('hidden');
+      updateBattleVisuals();
+      loadBattleRound();
+    }
+
+    function loadBattleRound() {
+      if (battle.patience <= 0) return endBattle(true);
+      if (battle.confidence <= 0 || battle.round >= battle.questions.length) return endBattle(false);
+
+      const qObj = battle.questions[battle.round];
+      document.getElementById('roundNum').textContent = battle.round + 1;
+      document.getElementById('reactionTag').textContent = '';
+
+      const qText = battle.difficulty === 'hard' ? qObj.hardQuestion : qObj.question;
+      const qEl = document.getElementById('questionText');
+      qEl.textContent = '';
+
+      // Typewriter effect
+      clearInterval(battle.typewriterInterval);
+      let idx = 0;
+      battle.typewriterInterval = setInterval(() => {
+        qEl.textContent += qText[idx++];
+        if (idx >= qText.length) clearInterval(battle.typewriterInterval);
+      }, 22);
+
+      // Shuffled Replies
+      const replies = shuffleArray(qObj.replies);
+      const container = document.getElementById('repliesContainer');
+      container.innerHTML = replies.map((r, i) => `
+        <button data-reply-idx="${i}"
+          class="reply-btn text-left p-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 hover:border-orange-400 text-sm font-bold text-white transition shadow-md">
+          "${r.text}"
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.reply-btn').forEach((btn, i) => {
+        btn.addEventListener('click', () => handleReply(replies[i]));
+      });
+
+      // Start Answer Timer
+      battle.timeLeft = battle.maxTime;
+      updateTimerUI();
+      clearInterval(battle.timerInterval);
+      battle.timerInterval = setInterval(() => {
+        battle.timeLeft -= 0.1;
+        if (battle.timeLeft <= 0) {
+          battle.timeLeft = 0;
+          updateTimerUI();
+          clearInterval(battle.timerInterval);
+          handleTimeout();
+        } else {
+          updateTimerUI();
+        }
+      }, 100);
+    }
+
+    function updateTimerUI() {
+      const pct = Math.max(0, (battle.timeLeft / battle.maxTime) * 100);
+      const bar = document.getElementById('timerBar');
+      const txt = document.getElementById('timerText');
+      bar.style.width = `${pct}%`;
+      txt.textContent = `${Math.ceil(battle.timeLeft)}s`;
+      bar.className = `h-full transition-all duration-100 ${battle.timeLeft <= 3 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-400'}`;
+    }
+
+    function lockReplies() {
+      clearInterval(battle.timerInterval);
+      clearInterval(battle.typewriterInterval);
+      document.querySelectorAll('.reply-btn').forEach(b => b.disabled = true);
+    }
+
+    function handleReply(reply) {
+      if (!battle.active) return;
+      lockReplies();
+
+      if (reply.type === 'witty') {
+        battle.wittyStreak++;
+        battle.superCharge = Math.min(2, battle.superCharge + 1);
+        let dmg = reply.damage;
+        let label = `-${dmg} PATIENCE!`;
+        if (battle.wittyStreak >= 3) {
+          dmg = 50;
+          battle.wittyStreak = 0;
+          label = `🔥 COMBO x2! -50 PATIENCE!`;
+        }
+        battle.patience = Math.max(0, battle.patience - dmg);
+        triggerMeterHit('patienceBox', 'patiencePopupSlot', label, 'text-yellow-300');
+      } else if (reply.type === 'safe') {
+        battle.wittyStreak = 0;
+        battle.patience = Math.max(0, battle.patience - reply.damage);
+        triggerMeterHit('patienceBox', 'patiencePopupSlot', `-${reply.damage} PATIENCE`, 'text-cyan-300');
+      } else {
+        battle.wittyStreak = 0;
+        const pen = battle.difficulty === 'easy' ? 15 : (battle.difficulty === 'hard' ? 25 : 20);
+        battle.confidence = Math.max(0, battle.confidence - pen);
+        triggerMeterHit('confidenceBox', 'confidencePopupSlot', `-${pen} CONFIDENCE!`, 'text-rose-400');
+      }
+
+      document.getElementById('reactionTag').textContent = reply.type.toUpperCase() + '!';
+      document.getElementById('questionText').textContent = reply.reaction;
+      updateBattleVisuals();
+
+      setTimeout(() => {
+        battle.round++;
+        loadBattleRound();
+      }, 1550);
+    }
+
+    function handleTimeout() {
+      if (!battle.active) return;
+      lockReplies();
+      battle.wittyStreak = 0;
+      const pen = battle.difficulty === 'hard' ? 25 : 20;
+      battle.confidence = Math.max(0, battle.confidence - pen);
+      triggerMeterHit('confidenceBox', 'confidencePopupSlot', `TIME UP! -${pen}`, 'text-rose-400');
+      document.getElementById('reactionTag').textContent = 'TIMEOUT!';
+      document.getElementById('questionText').textContent = "Mr. Tigo smirks: 'Cat got your tongue, Cheetos? Tick-tock!'";
+      updateBattleVisuals();
+      setTimeout(() => {
+        battle.round++;
+        loadBattleRound();
+      }, 1550);
+    }
+
+    // SUPER MOVE: Counter-Question
+    document.getElementById('superMoveBtn').addEventListener('click', () => {
+      if (!battle.active || battle.superCharge < 2) return;
+      lockReplies();
+      battle.superCharge = 0;
+      battle.patience = Math.max(0, battle.patience - 35);
+      battle.confidence = Math.min(100, battle.confidence + 15);
+      triggerMeterHit('patienceBox', 'patiencePopupSlot', '⚡ SUPER! -35 PATIENCE!', 'text-fuchsia-300');
+      triggerMeterHit('confidenceBox', 'confidencePopupSlot', '+15 CONFIDENCE!', 'text-emerald-300');
+      document.getElementById('reactionTag').textContent = '⚡ COUNTER-QUESTION!';
+      document.getElementById('questionText').textContent = "Mr. Cheetos flips the script: 'Wait—why does TigoFind still have 400 unclaimed umbrellas from 2019?!' Mr. Tigo panics!";
+      updateBattleVisuals();
+      setTimeout(() => {
+        battle.round++;
+        loadBattleRound();
+      }, 1800);
+    });
+
+    function endBattle(won) {
+      battle.active = false;
+      clearInterval(battle.timerInterval);
+      clearInterval(battle.typewriterInterval);
+      document.getElementById('battleActivePanel').classList.add('hidden');
+      const screen = document.getElementById('battleEndScreen');
+      screen.classList.remove('hidden');
+
+      if (won) {
+        state.wins++;
+        state.hasCEO = true;
+        saveProgress();
+        document.getElementById('endEmoji').textContent = '🏆👑';
+        document.getElementById('endTitle').textContent = "YOU'RE HIRED!";
+        document.getElementById('endSubtitle').textContent = "Mr. Tigo's Patience hit 0! You unlocked the Employee of the Month badge and Golden CEO Crown & Tie for Mr. Cheetos across the entire site!";
+        mascotSpeak('click', true, "WE DID IT! I'm officially Employee of the Month! Look at my golden crown! 👑");
+      } else {
+        state.losses++;
+        saveProgress();
+        document.getElementById('endEmoji').textContent = '📄💨';
+        document.getElementById('endTitle').textContent = "We'll get back to you…";
+        document.getElementById('endSubtitle').textContent = "Mr. Tigo survived the interview! Shake off the cringe, hit Rematch, and chain 3 witty comebacks for double damage!";
+      }
+      updateBattleVisuals();
+    }
+
+    /* =========================================================================
+       11. DROP 5: THE FEEDBACK LEDGER (DECODER, METER, REACTIONS & LIVE TESTER)
+    ========================================================================= */
+    const RAW_FEEDBACK_LEDGER = `III;1796235900;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLW93bC8xMjA=;Used it at 2 AM. It judged me silently. Still useful.
+IV;1795870800;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLW1vbS8xMjA=;My mom found this site. Now she uses it more than me.
+V;1796262600;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLWJvc3MvMTIw;Found what I needed faster than my excuses.
+II;1795967100;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLXNwaW4vMTIw;.won sdneirf tseb era I dna rennips gnidaol ehT
+V;1796112600;aHR0cHM6Ly9waWNzdW0ucGhvdG9zL3NlZWQvc25zLWVuZW15LzEyMA==;Recommended it to my enemies. Now they're productive.`;
+
+    const ROMAN_TO_NUM = { I: 1, II: 2, III: 3, IV: 4, V: 5 };
+    const NUM_TO_ROMAN = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+
+    let decodedFeedbackList = [];
+
+    function safeBase64Decode(str) {
+      try {
+        const clean = str.trim();
+        const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
+        return atob(padded);
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function formatUnixToIST(unixSeconds) {
+      const date = new Date(Number(unixSeconds) * 1000);
+      return new Intl.DateTimeFormat('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: true
+      }).format(date) + ' IST';
+    }
+
+    function detectAndFixReversed(comment) {
+      const trimmed = comment.trim();
+      // Programmatically detect backwards sentence (starts with punctuation and ends with uppercase)
+      if (/^[.!?]/.test(trimmed) && /[A-Z]$/.test(trimmed)) {
+        return { text: trimmed.split('').reverse().join(''), wasReversed: true };
+      }
+      return { text: trimmed, wasReversed: false };
+    }
+
+    function generateCheetosReaction(comment, rating) {
+      const c = comment.toLowerCase();
+      if (c.includes('2 am')) return "Hey, I wasn't judging you at 2 AM—I was just wearing sunglasses indoors! 😎";
+      if (c.includes('mom')) return "Tell your mom I said hi! She has elite taste in Lost & Found platforms. 💐";
+      if (c.includes('excuses')) return "Faster than a cheetah, faster than your 8 AM attendance excuse! ⚡";
+      if (c.includes('spinner')) return "Ouch! Fixing your reversed text AND upgrading our servers right now! 😅";
+      if (c.includes('enemies')) return "Turning campus rivals into productive citizens—take notes, Mr. Tigo! 🏆";
+      if (rating >= 4) return "5-star energy! You're officially my favorite student on campus! 🌟";
+      if (rating === 3) return "3 stars? Fair enough, I'll polish my sunglasses and do better! 😐";
+      return "Oof, that hurts my cheesy heart… let me make it up to you! 😢";
+    }
+
+    function decodeInitialFeedback() {
+      decodedFeedbackList = RAW_FEEDBACK_LEDGER
+        .trim()
+        .split('\n')
+        .map((line, idx) => {
+          const [roman, ts, b64Photo, rawComment] = line.split(';');
+          const rating = ROMAN_TO_NUM[roman.trim()] || 3;
+          const photoUrl = safeBase64Decode(b64Photo);
+          const { text, wasReversed } = detectAndFixReversed(rawComment);
+          return {
+            id: idx + 1,
+            roman: roman.trim(),
+            rating,
+            timestamp: Number(ts),
+            dateIST: formatUnixToIST(ts),
+            photoUrl,
+            comment: text,
+            wasReversed,
+            reaction: generateCheetosReaction(text, rating)
+          };
+        });
+    }
+
+    function getFeedbackAverage() {
+      if (!decodedFeedbackList.length) return 0;
+      const sum = decodedFeedbackList.reduce((acc, r) => acc + r.rating, 0);
+      return sum / decodedFeedbackList.length;
+    }
+
+    function syncMoodWithFeedbackAverage(announce = false) {
+      const avg = getFeedbackAverage();
+      let targetMood = 'neutral';
+      let labelText = `NEUTRAL (${avg.toFixed(2)} ★)`;
+      let badgeClasses = 'bg-amber-100 border-amber-300 text-amber-900';
+
+      if (avg >= 4) {
+        targetMood = 'happy';
+        labelText = `HAPPY (${avg.toFixed(2)} ★ ≥ 4.0)`;
+        badgeClasses = 'bg-emerald-100 border-emerald-300 text-emerald-900';
+      } else if (avg < 3) {
+        targetMood = 'sad';
+        labelText = `SAD (${avg.toFixed(2)} ★ < 3.0)`;
+        badgeClasses = 'bg-rose-100 border-rose-300 text-rose-900';
+      }
+
+      const badge = document.getElementById('ledgerMoodSyncBadge');
+      badge.className = `px-4 py-2 rounded-2xl border text-xs font-black flex items-center gap-2 ${badgeClasses}`;
+      document.getElementById('ledgerMoodLabel').textContent = labelText;
+
+      setMascotMood(targetMood);
+      if (announce) {
+        const msg = targetMood === 'happy'
+          ? `Woohoo! Average is ${avg.toFixed(2)}★! I'm officially HAPPY! 😎`
+          : (targetMood === 'sad'
+            ? `Average dropped to ${avg.toFixed(2)}★… I'm feeling pretty SAD right now. 😢`
+            : `Average is ${avg.toFixed(2)}★. Not bad, not amazing—keeping it NEUTRAL. 😐`);
+        mascotSpeak('click', true, msg);
+      }
+    }
+
+    function renderFeedbackLedger() {
+      // Sort newest first by Unix timestamp descending
+      const sorted = [...decodedFeedbackList].sort((a, b) => b.timestamp - a.timestamp);
+      const avg = getFeedbackAverage();
+
+      // Update Header & Summary Numbers
+      document.getElementById('navAvgBadge').textContent = avg.toFixed(1);
+      document.getElementById('ledgerAvgNum').textContent = avg.toFixed(2);
+      document.getElementById('ledgerTotalCount').textContent = `${sorted.length} review${sorted.length === 1 ? '' : 's'}`;
+      document.getElementById('ledgerAvgBar').style.width = `${Math.min(100, (avg / 5) * 100)}%`;
+
+      // Render Stars for Average
+      const fullStars = Math.round(avg);
+      document.getElementById('ledgerAvgStars').innerHTML = Array.from({ length: 5 }, (_, i) =>
+        `<span class="${i < fullStars ? 'text-amber-400' : 'text-slate-300'}">${i < fullStars ? '★' : '☆'}</span>`
+      ).join('');
+
+      // Render Pure CSS 5★ to 1★ Distribution Bars
+      const distEl = document.getElementById('ledgerDistribution');
+      distEl.innerHTML = [5, 4, 3, 2, 1].map(star => {
+        const count = sorted.filter(r => r.rating === star).length;
+        const pct = sorted.length ? Math.round((count / sorted.length) * 100) : 0;
+        return `
+          <div class="flex items-center gap-3 text-xs font-bold">
+            <span class="w-12 text-right text-slate-600">${star} ★</span>
+            <div class="flex-1 h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-amber-400 rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+            <span class="w-8 text-slate-500">${count}</span>
+          </div>
+        `;
+      }).join('');
+
+      // Render Decoded Feedback Cards
+      const grid = document.getElementById('feedbackCardsGrid');
+      const fallbackAvatar = `data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" rx="40" fill="#fed7aa"/><circle cx="40" cy="30" r="14" fill="#ea580c"/><path d="M16 70 C18 52, 62 52, 64 70 Z" fill="#ea580c"/></svg>')}`;
+
+      grid.innerHTML = sorted.map(rev => {
+        const starsHTML = '★'.repeat(rev.rating) + '☆'.repeat(5 - rev.rating);
+        return `
+          <article onclick="speakFeedbackReaction(${rev.id})"
+            class="surface-card rounded-2xl p-5 bg-white border border-slate-200 shadow-sm hover:shadow-md hover:border-orange-300 transition cursor-pointer flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center gap-3.5">
+                <img src="${rev.photoUrl || fallbackAvatar}" alt="Reviewer avatar"
+                  onerror="this.onerror=null; this.src='${fallbackAvatar}';"
+                  class="reviewer-avatar w-12 h-12 rounded-full object-cover border-2 border-orange-300 shadow-sm flex-shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-amber-500 text-base tracking-wider leading-none">${starsHTML}</span>
+                    <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-black border border-slate-200">${rev.roman} → ${rev.rating}/5</span>
+                    ${rev.wasReversed ? `<span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[10px] font-black border border-purple-200">Fixed Reversed Text ↺</span>` : ''}
+                  </div>
+                  <div class="text-[11px] font-semibold text-slate-500 mt-1">🕒 ${rev.dateIST}</div>
+                </div>
+              </div>
+              <p class="text-sm sm:text-base font-bold leading-relaxed">"${rev.comment}"</p>
+            </div>
+
+            <!-- Mr. Cheetos Reaction Bubble on Every Card -->
+            <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs font-bold text-orange-950 flex items-start gap-2">
+              <span class="text-base leading-none">🐆</span>
+              <span><strong>Mr. Cheetos:</strong> ${rev.reaction}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function speakFeedbackReaction(id) {
+      const rev = decodedFeedbackList.find(r => r.id === id);
+      if (rev) mascotSpeak('click', true, rev.reaction);
+    }
+
+    function resetFeedbackLedger() {
+      decodeInitialFeedback();
+      renderFeedbackLedger();
+      syncMoodWithFeedbackAverage(true);
+      showToast('↺ Feedback Ledger reset to the original 5 decoded reviews!');
+    }
+
+    document.getElementById('addReviewForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const rating = Number(document.getElementById('newRevRating').value);
+      const comment = document.getElementById('newRevComment').value.trim();
+      if (!comment) return;
+      const nowSec = Math.floor(Date.now() / 1000);
+      decodedFeedbackList.push({
+        id: Date.now(),
+        roman: NUM_TO_ROMAN[rating] || 'V',
+        rating,
+        timestamp: nowSec,
+        dateIST: formatUnixToIST(nowSec),
+        photoUrl: `https://picsum.photos/seed/campus-${nowSec % 999}/120`,
+        comment,
+        wasReversed: false,
+        reaction: generateCheetosReaction(comment, rating)
+      });
+      e.target.reset();
+      renderFeedbackLedger();
+      syncMoodWithFeedbackAverage(true);
+      showToast(`★ Added ${rating}-star review to the Feedback Ledger!`);
+    });
+
+    /* =========================================================================
+       12. DROP 6: HOSTILE TAKEOVER (TIGOFIND CORP™ & REVERSE RESCUE)
+    ========================================================================= */
+    const takeoverState = {
+      phase: 'idle', // 'idle' | 'breaking' | 'active' | 'restoring'
+      autoTimer: null,
+      whisperInterval: null,
+      secretWord: 'CHEESE',
+      typedBuffer: '',
+      padlockClicks: 0
+    };
+
+    function renderTakeoverTigoWithSecretT() {
+      const baseSVG = renderMrTigoSVG('smug');
+      // Make Mr. Tigo's golden "T" clickable & subtly shimmering as the hidden rescue spot
+      return baseSVG.replace(
+        '<text x="90" y="132"',
+        '<text x="90" y="132" class="secret-t-shimmer" onclick="rescueFromTakeover(\'Clicked Mr. Tigo\\\'s golden T emblem!\')" title="Shiny golden T..."'
+      );
+    }
+
+    function scheduleAutoTakeover() {
+      clearTimeout(takeoverState.autoTimer);
+      const delayMs = Math.floor(30000 + Math.random() * 30000); // 30 to 60 seconds
+      takeoverState.autoTimer = setTimeout(() => {
+        if (takeoverState.phase === 'idle' && !battle.active) {
+          triggerHostileTakeover(false);
+        }
+      }, delayMs);
+    }
+
+    function triggerHostileTakeover(isManual = false) {
+      if (takeoverState.phase !== 'idle') return;
+      clearTimeout(takeoverState.autoTimer);
+      takeoverState.phase = 'breaking';
+      takeoverState.typedBuffer = '';
+      takeoverState.padlockClicks = 0;
+      updateCageLockUI();
+
+      // Phase 1: Site Breaks Itself (~5 seconds)
+      document.body.classList.remove('takeover-restoring');
+      document.body.classList.add('takeover-breaking');
+      document.getElementById('takeoverCracks').classList.remove('hidden');
+      setMascotMood('scared');
+      mascotSpeak('click', true, "WAIT—WHAT'S HAPPENING?! THE SITE IS SHAKING!! MR. TIGO IS HACKING US!!");
+
+      // Phase 2: Rival Moves In & Kidnaps Mr. Cheetos after 4.8s
+      setTimeout(() => {
+        if (takeoverState.phase !== 'breaking') return;
+        takeoverState.phase = 'active';
+        document.body.classList.remove('takeover-breaking');
+        document.body.classList.add('takeover-active');
+
+        // Show TigoFind Corp™ Takeover Banner
+        const banner = document.getElementById('tigoTakeoverBanner');
+        document.getElementById('tigoTakeoverAvatar').innerHTML = renderTakeoverTigoWithSecretT();
+        document.getElementById('tigoTrashTalk').textContent = '🐯 Mr. Tigo: "Too slow, Cheetos! Enjoy the iron cage!"';
+        banner.classList.remove('hidden', 'tigo-launch-out');
+        banner.classList.add('tigo-slam-in');
+
+        // Drop Iron Cage over Mr. Cheetos
+        const cage = document.getElementById('mascotCageOverlay');
+        cage.classList.remove('hidden', 'cage-bursting');
+        cage.classList.add('cage-dropping');
+        setMascotMood('scared');
+
+        // Whisper hints periodically while trapped
+        const whispers = [
+          "HELP!! Psst... type CHEESE anywhere on your keyboard to unlock my cage!!",
+          "Psst! Click the shiny golden 'T' on Mr. Tigo's jersey — it's his weakness!!",
+          "Or click my cage padlock 3 times (or press Ctrl+Shift+C) to free me!!"
+        ];
+        let wIdx = 0;
+        mascotSpeak('click', true, whispers[0]);
+        clearInterval(takeoverState.whisperInterval);
+        takeoverState.whisperInterval = setInterval(() => {
+          if (takeoverState.phase !== 'active') return clearInterval(takeoverState.whisperInterval);
+          wIdx = (wIdx + 1) % whispers.length;
+          mascotSpeak('click', true, whispers[wIdx]);
+        }, 4500);
+      }, 4800);
+    }
+
+    function updateCageLockUI() {
+      const target = takeoverState.secretWord;
+      let matched = 0;
+      for (let i = 1; i <= target.length; i++) {
+        if (takeoverState.typedBuffer.endsWith(target.slice(0, i))) matched = i;
+      }
+      const display = target.split('').map((ch, idx) => idx < matched ? ch : '_').join(' ');
+      const el = document.getElementById('cageLockProgress');
+      if (el) el.textContent = display;
+    }
+
+    function handlePadlockClick() {
+      if (takeoverState.phase !== 'active') return;
+      takeoverState.padlockClicks++;
+      if (takeoverState.padlockClicks >= 3) {
+        rescueFromTakeover('Picked the iron cage padlock!');
+      } else {
+        mascotSpeak('click', true, `Keep clicking the padlock! (${takeoverState.padlockClicks}/3)`);
+      }
+    }
+
+    // Secret Rescue Listeners: Type "CHEESE" or press Ctrl+Shift+C / Alt+C
+    document.addEventListener('keydown', e => {
+      if (takeoverState.phase !== 'active') return;
+
+      // Shortcut: Ctrl+Shift+C or Alt+C
+      if ((e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'c') || (e.altKey && e.key.toLowerCase() === 'c')) {
+        e.preventDefault();
+        return rescueFromTakeover('Used secret keyboard combo!');
+      }
+
+      // Ignore if typing inside an input/textarea
+      if (e.target.matches('input, textarea, select')) return;
+
+      if (/^[a-zA-Z]$/.test(e.key)) {
+        takeoverState.typedBuffer = (takeoverState.typedBuffer + e.key.toUpperCase()).slice(-10);
+        updateCageLockUI();
+        if (takeoverState.typedBuffer.endsWith(takeoverState.secretWord)) {
+          rescueFromTakeover('Typed the secret word CHEESE!');
+        }
+      }
+    });
+
+    function spawnRescueConfetti() {
+      const container = document.getElementById('confettiContainer');
+      const colors = ['#f97316', '#facc15', '#38bdf8', '#22c55e', '#f43f5e'];
+      for (let i = 0; i < 45; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece rounded-sm';
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.width = `${6 + Math.random() * 8}px`;
+        piece.style.height = `${8 + Math.random() * 10}px`;
+        piece.style.backgroundColor = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random() * 0.45}s`;
+        container.appendChild(piece);
+        setTimeout(() => piece.remove(), 3000);
+      }
+    }
+
+    function rescueFromTakeover(methodText) {
+      if (takeoverState.phase !== 'active') return;
+      takeoverState.phase = 'restoring';
+      clearInterval(takeoverState.whisperInterval);
+
+      // Launch Mr. Tigo off-screen
+      const banner = document.getElementById('tigoTakeoverBanner');
+      document.getElementById('tigoTrashTalk').textContent = '🐯 Mr. Tigo: "NOOO! My hostile synergy!! I\'ll be back!!"';
+      banner.classList.remove('tigo-slam-in');
+      banner.classList.add('tigo-launch-out');
+
+      // Burst the iron cage open
+      const cage = document.getElementById('mascotCageOverlay');
+      cage.classList.remove('cage-dropping');
+      cage.classList.add('cage-bursting');
+
+      // Fade out cracks & run reverse destruction keyframes!
+      document.getElementById('takeoverCracks').classList.add('hidden');
+      document.body.classList.remove('takeover-active', 'takeover-breaking');
+      void document.body.offsetWidth;
+      document.body.classList.add('takeover-restoring');
+
+      // Free Mr. Cheetos & celebrate
+      setMascotMood('happy');
+      spawnRescueConfetti();
+      showToast(`🎉 RESCUE SUCCESS! ${methodText}`);
+      mascotSpeak('click', true, "FREEDOM!! You cracked Tigo's cage! CampusFind is back in business! 🐆🔥");
+
+      setTimeout(() => {
+        banner.classList.add('hidden');
+        cage.classList.add('hidden');
+      }, 850);
+
+      setTimeout(() => {
+        document.body.classList.remove('takeover-restoring');
+        takeoverState.phase = 'idle';
+      }, 3300);
+    }
+
+    /* =========================================================================
+       13. DROP 7: THE BOUNCER — SECURITY CHECKPOINT GATE
+    ========================================================================= */
+    const BOUNCER_RIDDLES = [
+      {
+        question: "I have hands but no arms, and someone lost me in the library. What am I?",
+        answers: ['watch', 'wristwatch', 'smartwatch', 'clock'],
+        hint: "You wear it on your wrist to check if you're late for your 8 AM lecture!"
+      },
+      {
+        question: "I have your face and roll number on me, hang on a lanyard, and open campus doors—yet students drop me every single day. What am I?",
+        answers: ['id', 'id card', 'student id', 'student id card', 'campus id', 'badge', 'lanyard'],
+        hint: "Two letters + 'card'. You need it for exams and the library!"
+      },
+      {
+        question: "I keep your water ice-cold, get covered in coding stickers, and roll under canteen tables. What am I?",
+        answers: ['bottle', 'water bottle', 'hydro flask', 'hydroflask', 'flask', 'thermos'],
+        hint: "Stay hydrated! It's a ___ bottle."
+      },
+      {
+        question: "We come in a tiny charging case, block out boring lectures, and one of us is always missing under a seat. What are we?",
+        answers: ['earphones', 'earbuds', 'airpods', 'headphones', 'buds', 'pods'],
+        hint: "Wireless audio gear you put in your ears (e.g., AirPods / earphones)."
+      },
+      {
+        question: "I open up when the sky cries, get left behind in every classroom corner, and Mr. Tigo has 400 unclaimed ones. What am I?",
+        answers: ['umbrella', 'brolly', 'parasol'],
+        hint: "You carry it when it rains on campus!"
+      },
+      {
+        question: "I have teeth that never bite, jingle on a keychain, and without me you're locked out of your hostel room. What am I?",
+        answers: ['key', 'keys', 'room key', 'room keys', 'hostel keys', 'keychain'],
+        hint: "You turn it in a lock to open your door."
+      }
+    ];
+
+    const BOUNCER_REJECTIONS = [
+      "Nice try, Mr. Tigo spy! Back of the line!",
+      "Wrong! Did TigoFind Corp send you to sabotage my shift?!",
+      "Nope! My sunglasses are darker than your chances of sneaking past me!",
+      "Denied! Even a broken campus toaster would've guessed closer!",
+      "Incorrect! Keep guessing wrong and I'm calling Campus Security… oh wait, THAT'S ME!",
+      "Access DENIED! You're definitely not on the VIP Lost & Found list with that answer!"
+    ];
+
+    const bouncerState = {
+      passedOnce: false,
+      riddleIndex: 0,
+      wrongAttempts: 0,
+      lastRejection: '',
+      lockoutInterval: null,
+      lockedOut: false
+    };
+
+    function renderBouncerCheetosSVG(mode = 'stern') {
+      const mood = mode === 'welcome' ? 'happy' : (mode === 'angry' ? 'annoyed' : 'happy');
+      const base = renderMrCheetosSVG(mood, false);
+      // Add Security Cap, Coiled Earpiece, Black BOUNCER Vest & Flashlight overlay
+      const gearSVG = `
+        <!-- Black SECURITY Cap -->
+        <g class="mascot-layer-front">
+          <path d="M52 38 C56 16, 124 16, 128 38 Z" fill="#0f172a" stroke="#facc15" stroke-width="2.2"/>
+          <path d="M44 38 L136 38 C132 45, 52 45, 44 38 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+          <text x="90" y="33" text-anchor="middle" font-size="9.5" font-weight="900" fill="#facc15" letter-spacing="1">SECURITY</text>
+          <!-- Coiled Secret-Service Earpiece -->
+          <path d="M126 62 C133 66, 128 73, 134 78 C138 82, 131 89, 135 95" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
+          <circle cx="126" cy="62" r="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+        </g>
+        <!-- Black BOUNCER Vest -->
+        <g>
+          <path d="M68 96 L112 96 L114 144 L66 144 Z" fill="#0f172a" stroke="#334155" stroke-width="2.5"/>
+          <rect x="74" y="106" width="32" height="12" rx="2" fill="#facc15"/>
+          <text x="90" y="115" text-anchor="middle" font-size="7.5" font-weight="900" fill="#0f172a">BOUNCER</text>
+        </g>
+        <!-- Tactical Flashlight in Right Paw -->
+        <g transform="rotate(-18 140 101)">
+          <rect x="136" y="84" width="10" height="24" rx="2" fill="#334155" stroke="#0f172a" stroke-width="2"/>
+          <polygon points="134,84 148,84 152,77 130,77" fill="#facc15" stroke="#0f172a" stroke-width="1.5"/>
+        </g>
+      `;
+      return base.replace('</svg>', gearSVG + '</svg>');
+    }
+
+    function normalizeBouncerAnswer(str) {
+      return str
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, ' ')
+        .replace(/^\s*(a|an|the|my|your)\s+/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function updateBouncerStrikesUI() {
+      document.getElementById('strikeText').textContent = `${bouncerState.wrongAttempts} / 3`;
+      [1, 2, 3].forEach(n => {
+        const pip = document.getElementById(`strikePip${n}`);
+        const lit = n <= bouncerState.wrongAttempts;
+        pip.className = lit
+          ? 'w-3.5 h-3.5 rounded-full bg-rose-500 border border-rose-300 shadow-[0_0_8px_#f43f5e] transition'
+          : 'w-3.5 h-3.5 rounded-full bg-slate-700 border border-slate-500 transition';
+      });
+    }
+
+    function loadBouncerRiddle(idx) {
+      bouncerState.riddleIndex = idx % BOUNCER_RIDDLES.length;
+      const r = BOUNCER_RIDDLES[bouncerState.riddleIndex];
+      document.getElementById('bouncerRiddleNum').textContent = bouncerState.riddleIndex + 1;
+      document.getElementById('bouncerQuestion').textContent = `"${r.question}"`;
+      const hintEl = document.getElementById('bouncerHintText');
+      hintEl.textContent = '';
+      hintEl.classList.add('hidden');
+      document.getElementById('bouncerInput').value = '';
+    }
+
+    function showBouncerHint() {
+      if (bouncerState.lockedOut) return;
+      const r = BOUNCER_RIDDLES[bouncerState.riddleIndex];
+      const hintEl = document.getElementById('bouncerHintText');
+      hintEl.textContent = `💡 Bouncer's Whisper: ${r.hint}`;
+      hintEl.classList.remove('hidden');
+    }
+
+    function swapBouncerRiddle() {
+      if (bouncerState.lockedOut) return;
+      loadBouncerRiddle(bouncerState.riddleIndex + 1);
+      document.getElementById('bouncerSpeech').textContent = `"Alright, trying a fresh riddle. Don't mess this one up!"`;
+    }
+
+    function setBouncerControlsDisabled(disabled) {
+      ['bouncerInput', 'bouncerSubmitBtn', 'bouncerHintBtn', 'bouncerSwapBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = disabled;
+        el.classList.toggle('opacity-45', disabled);
+        el.classList.toggle('cursor-not-allowed', disabled);
+      });
+    }
+
+    function startBouncerLockout() {
+      bouncerState.lockedOut = true;
+      setBouncerControlsDisabled(true);
+      const banner = document.getElementById('bouncerLockoutBanner');
+      const countText = document.getElementById('bouncerCountdownText');
+      const countBar = document.getElementById('bouncerCountdownBar');
+      banner.classList.remove('hidden');
+
+      let secondsLeft = 15;
+      countText.textContent = `${secondsLeft}s`;
+      countBar.style.width = '100%';
+      document.getElementById('bouncerMascotWrap').innerHTML = renderBouncerCheetosSVG('angry');
+      document.getElementById('bouncerSpeech').textContent = `"THREE STRIKES! You're locked out for 15 seconds! Stand behind the velvet rope and think about what you've done!"`;
+
+      clearInterval(bouncerState.lockoutInterval);
+      bouncerState.lockoutInterval = setInterval(() => {
+        secondsLeft--;
+        countText.textContent = `${Math.max(0, secondsLeft)}s`;
+        countBar.style.width = `${Math.max(0, (secondsLeft / 15) * 100)}%`;
+
+        if (secondsLeft <= 0) {
+          clearInterval(bouncerState.lockoutInterval);
+          bouncerState.lockedOut = false;
+          bouncerState.wrongAttempts = 0;
+          updateBouncerStrikesUI();
+          banner.classList.add('hidden');
+          setBouncerControlsDisabled(false);
+          loadBouncerRiddle(bouncerState.riddleIndex + 1);
+          document.getElementById('bouncerMascotWrap').innerHTML = renderBouncerCheetosSVG('stern');
+          document.getElementById('bouncerSpeech').textContent = `"Timeout's over! Fresh riddle—prove you're not working for Mr. Tigo!"`;
+          document.getElementById('bouncerInput').focus();
+        }
+      }, 1000);
+    }
+
+    function openBouncerGate(isInitialLoad = false) {
+      clearInterval(bouncerState.lockoutInterval);
+      bouncerState.lockedOut = false;
+      bouncerState.wrongAttempts = 0;
+      updateBouncerStrikesUI();
+      setBouncerControlsDisabled(false);
+      document.getElementById('bouncerLockoutBanner').classList.add('hidden');
+
+      const overlay = document.getElementById('bouncerOverlay');
+      const card = document.getElementById('bouncerCard');
+      overlay.classList.remove('hidden', 'opacity-0', 'pointer-events-none', 'bouncer-unlocked');
+      card.classList.remove('bouncer-shake');
+
+      document.getElementById('bouncerMascotWrap').innerHTML = renderBouncerCheetosSVG('stern');
+      document.getElementById('bouncerSpeech').textContent = isInitialLoad
+        ? `"Hold it right there! After Mr. Tigo's hostile takeover, nobody gets into CampusFind without passing MY security check!"`
+        : `"Back at the VIP door! Answer my Campus Lost & Found riddle to get back inside!"`;
+
+      loadBouncerRiddle(isInitialLoad ? 0 : Math.floor(Math.random() * BOUNCER_RIDDLES.length));
+      setTimeout(() => document.getElementById('bouncerInput').focus(), 120);
+    }
+
+    document.getElementById('bouncerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      if (bouncerState.lockedOut) return;
+
+      const raw = document.getElementById('bouncerInput').value;
+      const cleaned = normalizeBouncerAnswer(raw);
+      if (!cleaned) return;
+
+      const current = BOUNCER_RIDDLES[bouncerState.riddleIndex];
+      const isCorrect = current.answers.some(ans => cleaned === ans || cleaned.includes(ans));
+
+      if (isCorrect) {
+        // RIGHT ANSWER: Welcome line, unhook velvet ropes, step aside & open site!
+        document.getElementById('bouncerMascotWrap').innerHTML = renderBouncerCheetosSVG('welcome');
+        document.getElementById('bouncerSpeech').textContent = `"Alright, you check out! Welcome to CampusFind, VIP! Step right in!"`;
+        setBouncerControlsDisabled(true);
+
+        const overlay = document.getElementById('bouncerOverlay');
+        overlay.classList.add('bouncer-unlocked');
+
+        setTimeout(() => {
+          overlay.classList.add('opacity-0', 'pointer-events-none');
+        }, 700);
+
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          if (!bouncerState.passedOnce) {
+            bouncerState.passedOnce = true;
+            resetIdleTimer();
+            scheduleAutoTakeover();
+          }
+          setMascotMood('happy');
+          mascotSpeak('click', true, "Welcome inside, VIP! Security clearance approved by Mr. Cheetos! 🛡️🐆");
+        }, 1350);
+      } else {
+        // WRONG ANSWER: Shake, strike pip, non-repeating rejection line
+        bouncerState.wrongAttempts++;
+        updateBouncerStrikesUI();
+
+        const card = document.getElementById('bouncerCard');
+        card.classList.remove('bouncer-shake');
+        void card.offsetWidth;
+        card.classList.add('bouncer-shake');
+
+        document.getElementById('bouncerMascotWrap').innerHTML = renderBouncerCheetosSVG('angry');
+
+        if (bouncerState.wrongAttempts >= 3) {
+          startBouncerLockout();
+        } else {
+          const candidates = BOUNCER_REJECTIONS.filter(line => line !== bouncerState.lastRejection);
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          bouncerState.lastRejection = pick;
+          document.getElementById('bouncerSpeech').textContent = `"${pick}"`;
+          document.getElementById('bouncerInput').select();
+        }
+      }
+    });
+
+    /* =========================================================================
+       14. INITIALIZE APP
+    ========================================================================= */
+    loadProgress();
+    decodeInitialFeedback();
+    renderFeedbackLedger();
+    renderItems();
+    renderMainMascot();
+    updateBattleVisuals();
+    openBouncerGate(true);
+  </script>
+</body>
+</html>
